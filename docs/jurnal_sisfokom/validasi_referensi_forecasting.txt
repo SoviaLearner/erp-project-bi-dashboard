@@ -1,0 +1,25 @@
+01	ERROR	https://www.mdpi.com/2078-2489/14/10/547	HTTPError: HTTP Error 403: Forbidden
+02	200	https://doi.org/10.1007/s10115-022-01788-0	https://link.springer.com/article/10.1007/s10115-022-01788-0?error=cookies_not_supported&code=b491b087-0533-496b-b896-eb3d9d3bd0b6
+03	ERROR	https://www.mdpi.com/2079-9292/10/18/2221	HTTPError: HTTP Error 403: Forbidden
+04	200	https://doi.org/10.1016/j.ijmedinf.2024.105690	https://linkinghub.elsevier.com/retrieve/pii/S1386505624003538
+05	200	https://doi.org/10.1007/s13222-023-00445-2	https://link.springer.com/article/10.1007/s13222-023-00445-2?error=cookies_not_supported&code=083ef3f2-3fd4-42b2-adbb-0c6d1a00d069
+06	200	https://doi.org/10.1007/978-3-030-81979-8	https://link.springer.com/book/10.1007/978-3-030-81979-8?error=cookies_not_supported&code=a9bb3414-0e6e-4146-84f7-a5823ced193d
+07	ERROR	https://journals.sagepub.com/doi/10.3233/HIS-230008	HTTPError: HTTP Error 403: Forbidden
+08	ERROR	https://kwpublications.com/papers/detail/IJARBSS/19157/Beyond-Dashboard-How-Ai-Shaping-Business-Intelligence	HTTPError: HTTP Error 406: Not Acceptable
+09	200	https://doi.org/10.26495/erc.2863	https://revistas.uss.edu.pe/index.php/EPT/article/view/2863
+10	ERROR	https://journals.sagepub.com/doi/10.1177/1088467X251331665	HTTPError: HTTP Error 403: Forbidden
+11	200	https://doi.org/10.1016/j.datak.2024.102310	https://linkinghub.elsevier.com/retrieve/pii/S0169023X2400034X
+12	200	https://arxiv.org/abs/2308.12480	https://arxiv.org/abs/2308.12480
+13	ERROR	https://www.sciencedirect.com/science/article/pii/S1877050924013954	HTTPError: HTTP Error 403: Forbidden
+14	200	https://www.nature.com/articles/s41598-024-63025-8	https://www.nature.com/articles/s41598-024-63025-8?error=cookies_not_supported&code=0aac7b86-db4d-452d-90fd-3fb1de0e9de0
+15	ERROR	https://www.mdpi.com/2076-3417/14/3/978	HTTPError: HTTP Error 403: Forbidden
+16	200	https://arxiv.org/abs/2411.17914	https://arxiv.org/abs/2411.17914
+17	200	https://arxiv.org/abs/2406.01614	https://arxiv.org/abs/2406.01614
+18	200	https://otexts.com/fpp3/	https://otexts.com/fpp3/
+19	200	https://doi.org/10.1016/j.ijforecast.2022.12.008	https://linkinghub.elsevier.com/retrieve/pii/S016920702200173X
+20	200	https://arxiv.org/abs/2202.01381	https://arxiv.org/abs/2202.01381
+21	200	https://doi.org/10.29138/jkis.v2i2.40	https://jurnal.lptnu-sidoarjo.or.id/index.php/jkis/article/view/40
+22	ERROR	https://doi.org/10.47709/jebma.v4i3.4788	TimeoutError: The read operation timed out
+23	200	https://doi.org/10.54371/jiip.v7i7.5350	https://jiip.stkipyapisdompu.ac.id/jiip/index.php/JIIP/article/view/5350
+24	200	https://journals.unisba.ac.id/index.php/JRTI/article/view/4752	https://journals.unisba.ac.id/index.php/JRTI/article/view/4752
+25	200	https://www.postgresql.org/docs/18/	https://www.postgresql.org/docs/18/

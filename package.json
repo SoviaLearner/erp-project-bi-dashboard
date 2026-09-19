@@ -1,0 +1,27 @@
+{
+  "name": "erp-project-etl-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "dev:web": "next dev -p 3005",
+    "dev:api": "node services/dashboard-api/server.js",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.1.1",
+    "chart.js": "^4.4.7",
+    "lucide-react": "^0.468.0",
+    "next": "^15.1.2",
+    "pg": "^8.13.1",
+    "react": "^19.0.0",
+    "react-chartjs-2": "^5.2.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "eslint": "^9.17.0",
+    "eslint-config-next": "^15.1.2"
+  }
+}
