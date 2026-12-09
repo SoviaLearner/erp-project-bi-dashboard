@@ -5,24 +5,26 @@ import {
   BarChart3,
   BriefcaseBusiness,
   ChevronRight,
+  CheckCircle2,
   Clock3,
-  Cpu,
   Database,
+  Filter,
+  Gauge,
   LineChart,
   Moon,
   RefreshCw,
+  Target,
   Sun,
   TrendingUp,
   Users,
+  UserRound,
   Workflow
 } from "lucide-react";
-import { Bar, Bubble, Doughnut, Line } from "react-chartjs-2";
+import { Bar, Bubble, Line } from "react-chartjs-2";
 import {
-  ArcElement,
   BarElement,
   CategoryScale,
   Chart as ChartJS,
-  Filler,
   Legend,
   LinearScale,
   LineElement,
@@ -32,16 +34,38 @@ import {
 import { useEffect, useMemo, useState } from "react";
 
 ChartJS.register(
-  ArcElement,
   BarElement,
   CategoryScale,
-  Filler,
   Legend,
   LinearScale,
   LineElement,
   PointElement,
   Tooltip
 );
+
+const quadrantLinesPlugin = {
+  id: "quadrantLines",
+  afterDraw(chart, _args, options) {
+    if (!options?.xValue || !options?.yValue) return;
+    const xScale = chart.scales.x;
+    const yScale = chart.scales.y;
+    const { ctx } = chart;
+    const x = xScale.getPixelForValue(options.xValue);
+    const y = yScale.getPixelForValue(options.yValue);
+
+    ctx.save();
+    ctx.strokeStyle = options.color || "rgba(148, 163, 184, 0.55)";
+    ctx.lineWidth = 1;
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath();
+    ctx.moveTo(x, yScale.top);
+    ctx.lineTo(x, yScale.bottom);
+    ctx.moveTo(xScale.left, y);
+    ctx.lineTo(xScale.right, y);
+    ctx.stroke();
+    ctx.restore();
+  }
+};
 
 const compactRupiah = new Intl.NumberFormat("id-ID", {
   style: "currency",
@@ -74,6 +98,41 @@ function formatNumber(value) {
 
 function formatMoney(value) {
   return compactRupiah.format(numeric(value));
+}
+
+function budgetDelta(row) {
+  return numeric(row.total_biaya) - numeric(row.budget);
+}
+
+function budgetTone(row) {
+  const ratio = numeric(row.pct_budget_terpakai);
+  if (budgetDelta(row) > 0) return "over-budget";
+  if (ratio >= 85) return "near-budget";
+  return "within-budget";
+}
+
+function statusColor(status) {
+  return {
+    Blocked: "#ef4444",
+    "In Progress": "#3b82f6",
+    "To Do": "#f59e0b",
+    Done: "#22c55e"
+  }[status] || "#94a3b8";
+}
+
+function formatDate(value) {
+  if (!value) return "-";
+  return new Date(value).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+}
+
+function MiniStat({ label, value, detail, tone = "blue" }) {
+  return (
+    <article className={`mini-stat ${tone}`}>
+      <span>{label}</span>
+      <strong>{value}</strong>
+      {detail ? <small>{detail}</small> : null}
+    </article>
+  );
 }
 
 function KpiCard({ icon: Icon, label, value, tone, detail }) {
@@ -118,6 +177,50 @@ function InfoCard({ icon: Icon, title, children }) {
         <p>{children}</p>
       </div>
     </article>
+  );
+}
+
+function FilterBar({ data, filters, onChange }) {
+  const periods = [...new Set((data.monthly || []).map((row) => String(row.tahun)))];
+  const projects = [...new Set((data.projects || []).map((row) => row.nama_proyek))];
+  const statuses = [...new Set((data.projects || []).map((row) => row.status_proyek))];
+  const people = [...new Set([
+    ...(data.employees || []).map((row) => row.nama_lengkap),
+    ...(data.blockedTasks || []).map((row) => row.assigned_to)
+  ])].sort();
+
+  return (
+    <section className="filter-bar" aria-label="Filter global dashboard">
+      <div className="filter-heading"><Filter size={16} /><strong>Filter analisis</strong><span>Mempersempit tampilan visual dan daftar prioritas</span></div>
+      <label>
+        Periode
+        <select value={filters.period} onChange={(event) => onChange("period", event.target.value)}>
+          <option value="all">Semua periode</option>
+          {periods.map((period) => <option key={period} value={period}>{period}</option>)}
+        </select>
+      </label>
+      <label>
+        Project
+        <select value={filters.project} onChange={(event) => onChange("project", event.target.value)}>
+          <option value="all">Semua project</option>
+          {projects.map((project) => <option key={project} value={project}>{project}</option>)}
+        </select>
+      </label>
+      <label>
+        Status project
+        <select value={filters.status} onChange={(event) => onChange("status", event.target.value)}>
+          <option value="all">Semua status</option>
+          {statuses.map((status) => <option key={status} value={status}>{status}</option>)}
+        </select>
+      </label>
+      <label>
+        PIC
+        <select value={filters.pic} onChange={(event) => onChange("pic", event.target.value)}>
+          <option value="all">Semua PIC</option>
+          {people.map((person) => <option key={person} value={person}>{person}</option>)}
+        </select>
+      </label>
+    </section>
   );
 }
 
@@ -166,6 +269,7 @@ export default function Dashboard() {
   const [error, setError] = useState("");
   const [activeSection, setActiveSection] = useState("overview");
   const [theme, setTheme] = useState("dark");
+  const [filters, setFilters] = useState({ period: "all", project: "all", status: "all", pic: "all" });
 
   async function loadDashboard() {
     setLoading(true);
@@ -173,7 +277,11 @@ export default function Dashboard() {
     try {
       const apiBaseUrl =
         process.env.NEXT_PUBLIC_DASHBOARD_API_URL || "http://localhost:4000";
-      const response = await fetch(`${apiBaseUrl}/api/dashboard`, { cache: "no-store" });
+      const endpoint =
+        process.env.NEXT_PUBLIC_STATIC_DATA === "true"
+          ? "./dashboard.json"
+          : `${apiBaseUrl}/api/dashboard`;
+      const response = await fetch(endpoint, { cache: "no-store" });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.detail || payload.error);
       setData(payload);
@@ -188,11 +296,56 @@ export default function Dashboard() {
     loadDashboard();
   }, []);
 
+  useEffect(() => {
+    const requestedSection = new URLSearchParams(window.location.search).get("section");
+    if (sections.some((item) => item.id === requestedSection)) setActiveSection(requestedSection);
+  }, []);
+
+  const filteredMonthly = useMemo(() => {
+    if (!data) return [];
+    return data.monthly.filter((row) => filters.period === "all" || String(row.tahun) === filters.period);
+  }, [data, filters.period]);
+
+  const filteredProjects = useMemo(() => {
+    if (!data) return [];
+    return data.projects.filter((row) => {
+      const projectMatch = filters.project === "all" || row.nama_proyek === filters.project;
+      const statusMatch = filters.status === "all" || row.status_proyek === filters.status;
+      return projectMatch && statusMatch;
+    });
+  }, [data, filters.project, filters.status]);
+
+  const filteredEmployees = useMemo(() => {
+    if (!data) return [];
+    return data.employees.filter((row) => filters.pic === "all" || row.nama_lengkap === filters.pic);
+  }, [data, filters.pic]);
+
+  const filteredBlockedTasks = useMemo(() => {
+    if (!data) return [];
+    return data.blockedTasks.filter((row) => {
+      const projectMatch = filters.project === "all" || row.nama_proyek === filters.project;
+      const picMatch = filters.pic === "all" || row.assigned_to === filters.pic;
+      return projectMatch && picMatch;
+    });
+  }, [data, filters.pic, filters.project]);
+
+  const filteredStatuses = useMemo(() => {
+    if (!data) return [];
+    return [...data.statuses].sort((a, b) => numeric(b.jumlah_tugas) - numeric(a.jumlah_tugas));
+  }, [data]);
+
   const monthlyChart = useMemo(() => {
-    if (!data) return null;
-    const actualLabels = data.monthly.map((row) => row.monthLabel);
+    if (!data || !filteredMonthly.length) return null;
+    const actualLabels = filteredMonthly.map((row) => row.monthLabel);
     const forecastLabels = ["Forecast +1"];
     const labels = [...actualLabels, ...forecastLabels];
+    const largestGapIndex = filteredMonthly.reduce((largest, row, index, rows) => {
+      if (row.best_forecast === null || row.best_forecast === undefined) return largest;
+      if (largest === -1) return index;
+      const currentGap = Math.abs(numeric(row.total_biaya) - numeric(row.best_forecast));
+      const largestGap = Math.abs(numeric(rows[largest].total_biaya) - numeric(rows[largest].best_forecast));
+      return currentGap > largestGap ? index : largest;
+    }, -1);
 
     return {
       labels,
@@ -200,90 +353,97 @@ export default function Dashboard() {
         {
           label: "Biaya aktual",
           data: [
-            ...data.monthly.map((row) => row.total_biaya),
+            ...filteredMonthly.map((row) => row.total_biaya),
             ...Array(forecastLabels.length).fill(null)
           ],
           borderColor: "#38bdf8",
-          backgroundColor: "rgba(56, 189, 248, 0.18)",
-          fill: true,
-          tension: 0.35,
-          pointRadius: 3
+          backgroundColor: "#38bdf8",
+          fill: false,
+          tension: 0.2,
+          pointRadius: filteredMonthly.map((_, index) => index === largestGapIndex ? 6 : 3),
+          pointBackgroundColor: filteredMonthly.map((_, index) => index === largestGapIndex ? "#ef4444" : "#38bdf8"),
+          pointBorderColor: filteredMonthly.map((_, index) => index === largestGapIndex ? "#fecaca" : "#38bdf8")
         },
         {
           label: `Forecast terbaik: ${data.forecasting.bestModel}`,
           data: [
-            ...data.monthly.map((row) => row.best_forecast),
+            ...filteredMonthly.map((row) => row.best_forecast),
             data.forecasting.nextForecast
           ],
           borderColor: "#f97316",
           borderDash: [6, 6],
-          backgroundColor: "rgba(249, 115, 22, 0.08)",
           tension: 0.25,
-          pointRadius: (context) => (context.dataIndex >= data.monthly.length ? 4 : 2)
+          pointRadius: (context) => (context.dataIndex >= filteredMonthly.length ? 5 : 2)
         }
-      ]
+      ],
+      largestGapIndex
     };
-  }, [data]);
+  }, [data, filteredMonthly]);
 
   const projectChart = useMemo(() => {
     if (!data) return null;
+    const projects = filteredProjects
+      .slice()
+      .sort((a, b) => budgetDelta(b) - budgetDelta(a))
+      .slice(0, 10);
     return {
-      labels: data.projects.map((row) => row.nama_proyek),
+      labels: projects.map((row) => row.nama_proyek),
       datasets: [
         {
-          label: "Total biaya",
-          data: data.projects.map((row) => numeric(row.total_biaya)),
-          backgroundColor: "#14b8a6",
+          label: "Biaya aktual",
+          data: projects.map((row) => numeric(row.total_biaya)),
+          backgroundColor: projects.map((row) => budgetTone(row) === "over-budget" ? "#ef4444" : budgetTone(row) === "near-budget" ? "#f59e0b" : "#14b8a6"),
           borderRadius: 5
         },
         {
           label: "Budget",
-          data: data.projects.map((row) => numeric(row.budget)),
+          data: projects.map((row) => numeric(row.budget)),
           backgroundColor: "#94a3b8",
           borderRadius: 5
         }
       ]
     };
-  }, [data]);
+  }, [data, filteredProjects]);
 
   const statusChart = useMemo(() => {
     if (!data) return null;
+    const statuses = filteredStatuses;
     return {
-      labels: data.statuses.map((row) => row.status_tugas),
+      labels: statuses.map((row) => row.status_tugas),
       datasets: [
         {
           label: "Jumlah task",
-          data: data.statuses.map((row) => numeric(row.jumlah_tugas)),
-          backgroundColor: ["#f59e0b", "#3b82f6", "#ef4444", "#22c55e"],
+          data: statuses.map((row) => numeric(row.jumlah_tugas)),
+          backgroundColor: statuses.map((row) => statusColor(row.status_tugas)),
+          borderRadius: 5,
           borderWidth: 0
         }
       ]
     };
-  }, [data]);
+  }, [data, filteredStatuses]);
 
   const employeeBubble = useMemo(() => {
     if (!data) return null;
+    const employees = filteredEmployees;
+    const averageTask = employees.reduce((sum, row) => sum + numeric(row.jumlah_tugas), 0) / (employees.length || 1);
+    const averageHours = employees.reduce((sum, row) => sum + numeric(row.total_jam), 0) / (employees.length || 1);
     return {
-      datasets: data.employees.map((row, index) => ({
-        label: row.nama_lengkap,
-        data: [
-          {
-            x: numeric(row.jumlah_tugas),
-            y: numeric(row.total_jam),
-            r: Math.max(6, Math.min(24, numeric(row.total_biaya) / 8000000))
-          }
-        ],
-        backgroundColor: [
-          "#38bdf8",
-          "#14b8a6",
-          "#f59e0b",
-          "#ef4444",
-          "#a78bfa",
-          "#22c55e"
-        ][index % 6]
-      }))
+      datasets: [{
+        label: "Karyawan",
+        data: employees.map((row) => ({
+          x: numeric(row.jumlah_tugas),
+          y: numeric(row.total_jam),
+          r: Math.max(6, Math.min(24, numeric(row.total_biaya) / 8000000)),
+          label: row.nama_lengkap
+        })),
+        backgroundColor: "rgba(56, 189, 248, 0.65)",
+        borderColor: "#38bdf8",
+        borderWidth: 1
+      }],
+      averageTask,
+      averageHours
     };
-  }, [data]);
+  }, [data, filteredEmployees]);
 
   if (loading) {
     return (
@@ -312,6 +472,27 @@ export default function Dashboard() {
   const nextForecast = data.forecasting.nextForecast;
   const activeLabel = sections.find((item) => item.id === activeSection)?.label;
   const chartOptions = buildChartOptions(theme);
+  const blockedTotal = numeric(data.statuses.find((row) => row.status_tugas === "Blocked")?.jumlah_tugas);
+  const blockedHours = filteredBlockedTasks.reduce((sum, row) => sum + numeric(row.jam_terhambat), 0);
+  const rankedProjects = filteredProjects.slice().sort((a, b) => budgetDelta(b) - budgetDelta(a));
+  const overBudgetProjects = rankedProjects.filter((row) => budgetDelta(row) > 0);
+  const nearBudgetProjects = rankedProjects.filter((row) => budgetDelta(row) <= 0 && numeric(row.pct_budget_terpakai) >= 85);
+  const averageTask = filteredEmployees.reduce((sum, row) => sum + numeric(row.jumlah_tugas), 0) / (filteredEmployees.length || 1);
+  const averageHours = filteredEmployees.reduce((sum, row) => sum + numeric(row.total_jam), 0) / (filteredEmployees.length || 1);
+  const overloadedEmployees = filteredEmployees
+    .filter((row) => numeric(row.jumlah_tugas) >= averageTask && numeric(row.total_jam) >= averageHours)
+    .sort((a, b) => numeric(b.total_jam) - numeric(a.total_jam));
+  const readyEntities = (data.readiness || []).filter((row) => numeric(row.row_count) > 0).length;
+  const sectionInsights = {
+    overview: blockedTotal ? `${formatNumber(blockedTotal)} task masih Blocked; fokuskan rapat operasional pada PIC dan project yang menahan progress.` : `Forecast ${data.forecasting.bestModel} menjadi acuan biaya berikutnya sebesar ${formatMoney(nextForecast)}.`,
+    forecast: `Forecast ${data.forecasting.bestModel} memiliki error terendah; gunakan ${formatMoney(nextForecast)} sebagai acuan biaya periode berikutnya.`,
+    project: overBudgetProjects.length ? `${formatNumber(overBudgetProjects.length)} project sudah melewati budget; mulai dari ${overBudgetProjects[0]?.nama_proyek || "project teratas"}.` : `${formatNumber(nearBudgetProjects.length)} project mendekati batas budget; pantau selisih biaya sebelum terjadi pembengkakan.`,
+    resource: overloadedEmployees.length ? `${formatNumber(overloadedEmployees.length)} karyawan berada di kuadran task tinggi dan jam tinggi; validasi kapasitas sebelum menambah penugasan.` : "Tidak ada karyawan yang berada di kuadran overload pada filter saat ini.",
+    risk: `${formatNumber(blockedTotal)} task Blocked dengan ${formatNumber(blockedHours)} jam keterlambatan perlu diprioritaskan berdasarkan PIC dan deadline.`,
+    pipeline: `${formatNumber(readyEntities)} dari ${formatNumber((data.readiness || []).length)} entitas sumber sudah memiliki data; alur ETL siap dibaca sampai dashboard.`
+  };
+  const insightText = sectionInsights[activeSection] || sectionInsights.overview;
+  const handleFilterChange = (key, value) => setFilters((current) => ({ ...current, [key]: value }));
 
   return (
     <main className="app-shell dashboard-shell" data-theme={theme}>
@@ -331,7 +512,10 @@ export default function Dashboard() {
               <button
                 className={activeSection === item.id ? "active" : ""}
                 key={item.id}
-                onClick={() => setActiveSection(item.id)}
+                onClick={() => {
+                  setActiveSection(item.id);
+                  window.history.replaceState({}, "", `?section=${item.id}`);
+                }}
               >
                 <Icon size={17} />
                 <span>{item.label}</span>
@@ -359,41 +543,47 @@ export default function Dashboard() {
           <div>
             <p>PostgreSQL, Next.js, Chart.js, Microservice API</p>
             <h1>ERP Project BI Dashboard</h1>
-            <span>{activeLabel} section</span>
+            <span>{activeLabel} · data mart ERP Project</span>
+            <div className="insight-callout">
+              <Target size={16} />
+              <span><strong>Insight utama:</strong> {insightText}</span>
+            </div>
           </div>
-          <button className="icon-button text-button" onClick={loadDashboard} title="Muat ulang data">
-            <RefreshCw size={16} />
-            Refresh
-          </button>
+          <div className="topbar-actions">
+            <span className="data-status"><span className="status-dot" /> Live dari API</span>
+            <button className="icon-button text-button" onClick={loadDashboard} title="Muat ulang data">
+              <RefreshCw size={16} />
+              Refresh
+            </button>
+          </div>
         </header>
+
+        <FilterBar data={data} filters={filters} onChange={handleFilterChange} />
 
         {activeSection === "overview" ? (
           <>
             <section className="kpi-grid">
               <KpiCard icon={BriefcaseBusiness} label="Project" value={formatNumber(kpi.total_proyek)} detail={`${formatNumber(kpi.total_timesheet)} timesheet`} tone="blue" />
-              <KpiCard icon={Users} label="Karyawan Aktif" value={formatNumber(kpi.total_karyawan_aktif)} detail={`${formatNumber(kpi.total_tugas)} task`} tone="teal" />
-              <KpiCard icon={Clock3} label="Jam Kerja" value={formatNumber(kpi.total_jam_kerja)} detail="akumulasi fact table" tone="amber" />
-              <KpiCard icon={TrendingUp} label="Biaya Aktual" value={formatMoney(kpi.total_biaya_aktual)} detail={`${formatNumber(kpi.pct_budget_terpakai)}% budget`} tone="rose" />
+              <KpiCard icon={Users} label="Karyawan Aktif pada Proyek Berjalan" value={formatNumber(kpi.total_karyawan_aktif)} detail={`${formatNumber(kpi.total_tugas)} task`} tone="teal" />
+              <KpiCard icon={Clock3} label="Total Jam Kerja Tercatat" value={formatNumber(kpi.total_jam_kerja)} detail="akumulasi fact table" tone="amber" />
+              <KpiCard icon={TrendingUp} label="Total Biaya Aktual" value={formatMoney(kpi.total_biaya_aktual)} detail={`${formatNumber(kpi.pct_budget_terpakai)}% dari budget`} tone="rose" />
             </section>
 
-            <section className="info-grid">
-              <InfoCard icon={Cpu} title="Dibuat Pakai Apa">
-                Dashboard dibuat dengan Next.js sebagai frontend, Chart.js untuk visualisasi, Node.js microservice sebagai API, dan PostgreSQL sebagai Data Mart.
-              </InfoCard>
+            <section className="info-grid insight-grid">
               <InfoCard icon={BarChart3} title="Insight Bisnis">
                 Sistem membandingkan Moving Average dan Exponential Smoothing, lalu memilih {data.forecasting.bestModel} sebagai model terbaik berdasarkan MAE/MAPE terkecil.
               </InfoCard>
-              <InfoCard icon={Database} title="Fungsi Dashboard">
-                Dashboard berfungsi sebagai layer BI untuk membaca hasil ETL Star Schema tanpa query langsung ke tabel OLTP.
+              <InfoCard icon={AlertTriangle} title="Aksi yang Disarankan">
+                Mulai dari task Blocked dengan jam keterlambatan dan prioritas tertinggi, lalu cek project dengan selisih biaya aktual terhadap budget paling besar.
               </InfoCard>
             </section>
 
             <section className="dashboard-grid">
-              <Panel title="Tren Biaya dan Prediksi" eyebrow="Forecasting MA vs ES" description="Dashboard membandingkan Moving Average dan Exponential Smoothing, lalu memakai model dengan MAE/MAPE terkecil sebagai forecast terbaik." action={<span className="forecast-pill">{formatMoney(nextForecast)}</span>}>
+              <Panel title="Biaya aktual berfluktuasi, forecast lebih stabil" eyebrow="Forecasting MA vs ES" description="Garis merah menandai selisih aktual–forecast terbesar. Forecast terbaik dipilih otomatis berdasarkan MAE/MAPE terkecil." action={<span className="forecast-pill">Next {formatMoney(nextForecast)}</span>}>
                 <div className="chart-area large">{monthlyChart ? <Line data={monthlyChart} options={chartOptions} /> : null}</div>
               </Panel>
-              <Panel title="Status Task" eyebrow="Operasional" description="Komposisi status task memperlihatkan kesehatan pekerjaan proyek. Bagian Blocked perlu dipantau karena dapat menahan progress.">
-                <div className="chart-area donut">{statusChart ? <Doughnut data={statusChart} options={buildChartOptions(theme, { cutout: "62%", scales: {} })} /> : null}</div>
+              <Panel title="Status task paling banyak: Blocked" eyebrow="Operasional" description="Bar horizontal memudahkan perbandingan jumlah task. Merah = risiko tinggi, hijau = selesai.">
+                <div className="chart-area status-bars">{statusChart ? <Bar data={statusChart} options={buildChartOptions(theme, { indexAxis: "y", plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, grid: { color: theme === "dark" ? "rgba(148, 163, 184, 0.18)" : "#e2e8f0", }, ticks: { color: theme === "dark" ? "#a8b3c7" : "#64748b" } }, y: { grid: { display: false }, ticks: { color: theme === "dark" ? "#a8b3c7" : "#64748b" } } } })} /> : null}</div>
               </Panel>
             </section>
           </>
@@ -401,12 +591,13 @@ export default function Dashboard() {
 
         {activeSection === "forecast" ? (
           <section className="single-grid">
-            <Panel title="Analisis Forecasting Biaya Bulanan" eyebrow="Moving Average vs Exponential Smoothing" description="Data biaya diambil dari view monthly trend. API microservice menghitung forecast MA dan ES, mengevaluasi MAE/MAPE, lalu memilih Best Model otomatis.">
+            <Panel title={`Biaya aktual berfluktuasi, ${data.forecasting.bestModel} lebih stabil`} eyebrow="Moving Average vs Exponential Smoothing" description="Fokuskan perhatian pada bulan dengan selisih aktual–forecast terbesar, bukan pada area grafik yang memenuhi layar.">
               <div className="chart-area xl">{monthlyChart ? <Line data={monthlyChart} options={chartOptions} /> : null}</div>
+              <div className="forecast-highlight"><Target size={17} /><span>Selisih terbesar terlihat pada <strong>{monthlyChart && monthlyChart.largestGapIndex >= 0 ? filteredMonthly[monthlyChart.largestGapIndex]?.monthLabel : "-"}</strong>. Forecast berikutnya: <strong>{formatMoney(data.forecasting.nextForecast)}</strong>.</span></div>
               <div className="forecast-summary">
                 {data.forecasting.comparison.map((row) => (
-                  <article key={row.model}>
-                    <span>{row.model}</span>
+                  <article className={row.model === data.forecasting.bestModel ? "best-model" : ""} key={row.model}>
+                    <span>{row.model}{row.model === data.forecasting.bestModel ? <em> Model terbaik</em> : null}</span>
                     <strong>MAE {formatNumber(row.mae)}</strong>
                     <small>MAPE {formatNumber(row.mape)}%</small>
                   </article>
@@ -423,24 +614,39 @@ export default function Dashboard() {
 
         {activeSection === "project" ? (
           <section className="single-grid">
-            <Panel title="Biaya Aktual vs Budget Project" eyebrow="Financial control" description="Horizontal bar dipilih karena nama project panjang dan perbandingan biaya vs budget lebih mudah dibaca dari kiri ke kanan.">
+            <section className="mini-stat-grid" aria-label="Ringkasan kontrol budget">
+              <MiniStat label="Project over budget" value={formatNumber(overBudgetProjects.length)} detail="perlu eskalasi finansial" tone="rose" />
+              <MiniStat label="Mendekati budget" value={formatNumber(nearBudgetProjects.length)} detail="realisasi minimal 85%" tone="amber" />
+              <MiniStat label="Selisih tertinggi" value={rankedProjects[0] ? formatMoney(budgetDelta(rankedProjects[0])) : "-"} detail={rankedProjects[0]?.nama_proyek || "Tidak ada data"} tone="blue" />
+            </section>
+            <Panel title="10 project dengan risiko pembengkakan biaya tertinggi" eyebrow="Financial control" description="Project diurutkan berdasarkan selisih biaya aktual terhadap budget. Merah = over budget, oranye = mendekati batas, teal = masih aman.">
               <div className="chart-area xl">{projectChart ? <Bar data={projectChart} options={buildChartOptions(theme, { indexAxis: "y" })} /> : null}</div>
             </Panel>
-            <Panel title="Project Paling Mahal" eyebrow="Prioritas finansial">
-              <ProjectTable projects={data.projects} />
+            <Panel title="Detail project prioritas" eyebrow="Prioritas finansial">
+              <ProjectTable projects={filteredProjects} />
             </Panel>
           </section>
         ) : null}
 
         {activeSection === "resource" ? (
           <section className="single-grid">
-            <Panel title="Utilisasi Karyawan" eyebrow="Resource productivity" description="Bubble chart dipakai karena bisa membawa tiga variabel sekaligus: jumlah task, total jam kerja, dan ukuran biaya kontribusi.">
+            <section className="mini-stat-grid" aria-label="Ringkasan utilisasi karyawan">
+              <MiniStat label="Kuadran overload" value={formatNumber(overloadedEmployees.length)} detail="task tinggi dan jam tinggi" tone="rose" />
+              <MiniStat label="Rata-rata task" value={formatNumber(averageTask)} detail="garis vertikal kuadran" tone="blue" />
+              <MiniStat label="Rata-rata jam" value={formatNumber(averageHours)} detail="garis horizontal kuadran" tone="amber" />
+            </section>
+            <Panel title="Task tinggi dan jam kerja tinggi perlu dipantau" eyebrow="Resource productivity" description="Sumbu X = jumlah task, sumbu Y = total jam, ukuran bubble = biaya kontribusi. Garis putus-putus membagi empat kuadran rata-rata.">
               <div className="chart-area xl">
                 {employeeBubble ? (
                   <Bubble
                     data={employeeBubble}
+                    plugins={[quadrantLinesPlugin]}
                     options={buildChartOptions(theme, {
-                      plugins: { legend: { display: false } },
+                      plugins: {
+                        legend: { display: false },
+                        quadrantLines: { xValue: employeeBubble.averageTask, yValue: employeeBubble.averageHours },
+                        tooltip: { callbacks: { label: (context) => `${context.raw.label}: ${formatNumber(context.raw.x)} task, ${formatNumber(context.raw.y)} jam` } }
+                      },
                       scales: {
                         x: {
                           ...chartOptions.scales.x,
@@ -455,24 +661,40 @@ export default function Dashboard() {
                   />
                 ) : null}
               </div>
+              <div className="quadrant-legend"><span><i className="quadrant-dot risk" />Task tinggi + jam tinggi: risiko overload</span><span><i className="quadrant-dot available" />Task rendah + jam rendah: kapasitas tersedia</span><span><UserRound size={14} />Label detail muncul saat titik dipilih</span></div>
+              <div className="resource-callouts">
+                <strong>Prioritas pemantauan</strong>
+                {overloadedEmployees.slice(0, 3).map((employee) => <span key={employee.nama_lengkap}>{employee.nama_lengkap}: {formatNumber(employee.jumlah_tugas)} task, {formatNumber(employee.total_jam)} jam</span>)}
+                {!overloadedEmployees.length ? <span>Tidak ada karyawan yang melewati rata-rata pada filter ini.</span> : null}
+              </div>
             </Panel>
           </section>
         ) : null}
 
         {activeSection === "risk" ? (
           <section className="table-grid">
-            <Panel title="Task Terhambat" eyebrow="Blocked risk" description="Daftar dipilih karena risk task perlu detail nama task, project, PIC, dan jam terhambat agar langsung actionable.">
-              <BlockedList tasks={data.blockedTasks} />
+            <section className="mini-stat-grid risk-stat-grid" aria-label="Ringkasan risiko operasional">
+              <MiniStat label="Task Blocked" value={formatNumber(blockedTotal)} detail="status risiko tinggi" tone="rose" />
+              <MiniStat label="Jam keterlambatan" value={formatNumber(blockedHours)} detail="dari task terfilter" tone="amber" />
+              <MiniStat label="Task ditampilkan" value={formatNumber(filteredBlockedTasks.length)} detail="urut prioritas risiko" tone="blue" />
+            </section>
+            <Panel title="Task terhambat yang perlu eskalasi" eyebrow="Blocked risk" description="Diurutkan berdasarkan prioritas risiko dan jam keterlambatan agar PIC dapat menentukan tindakan berikutnya.">
+              <BlockedList tasks={filteredBlockedTasks} />
             </Panel>
-            <Panel title="Status Task" eyebrow="Operational risk">
-              <div className="chart-area donut">{statusChart ? <Doughnut data={statusChart} options={buildChartOptions(theme, { cutout: "62%", scales: {} })} /> : null}</div>
+            <Panel title="Distribusi status task" eyebrow="Operational risk" description="Blocked menjadi sinyal risiko utama untuk ditindaklanjuti.">
+              <div className="chart-area status-bars">{statusChart ? <Bar data={statusChart} options={buildChartOptions(theme, { indexAxis: "y", plugins: { legend: { display: false } } })} /> : null}</div>
             </Panel>
           </section>
         ) : null}
 
         {activeSection === "pipeline" ? (
           <section className="single-grid">
-            <Panel title="Flow Pipeline ETL ke Dashboard" eyebrow="Architecture" description="Flow ini menunjukkan pemisahan OLTP, Data Mart, API microservice, dan frontend dashboard.">
+            <section className="pipeline-insight">
+              <Database size={18} />
+              <div><strong>Pesan utama pipeline</strong><span>Data bergerak satu arah dari sumber ERP ke Data Mart, lalu dibaca oleh API dan dashboard. Ini memisahkan proses transaksi dari analisis.</span></div>
+              <span className="pipeline-ready"><CheckCircle2 size={15} /> {formatNumber(readyEntities)}/{formatNumber((data.readiness || []).length)} entitas siap</span>
+            </section>
+            <Panel title="Data mengalir dari ERP ke keputusan" eyebrow="Architecture" description="Gunakan alur ini untuk menjelaskan titik kontrol: ekstraksi, transformasi, validasi, lalu penyajian insight ke pengguna.">
               <div className="pipeline-flow">
                 {["OLTP ERP", "Extract", "Transform", "Load Star Schema", "Analytical Views", "API Microservice", "Next.js Dashboard"].map((step, index) => (
                   <article key={step}>
@@ -487,8 +709,8 @@ export default function Dashboard() {
               <div><Database size={18} /><span>OLTP ERD readiness</span></div>
               {data.readiness.map((row) => (
                 <article key={row.entity_name}>
-                  <strong>{row.entity_name}</strong>
-                  <span>{formatNumber(row.row_count)}</span>
+                  <div><strong>{row.entity_name}</strong><span>{formatNumber(row.row_count)} baris</span></div>
+                  <span className="readiness-badge"><CheckCircle2 size={13} /> Ready</span>
                 </article>
               ))}
             </section>
@@ -500,6 +722,7 @@ export default function Dashboard() {
 }
 
 function ProjectTable({ projects }) {
+  const orderedProjects = projects.slice().sort((a, b) => budgetDelta(b) - budgetDelta(a)).slice(0, 10);
   return (
     <div className="data-table">
       <table>
@@ -507,19 +730,21 @@ function ProjectTable({ projects }) {
           <tr>
             <th>Project</th>
             <th>Client</th>
-            <th>Biaya</th>
+            <th>Biaya aktual</th>
             <th>Budget</th>
-            <th>Status</th>
+            <th>Selisih biaya</th>
+            <th>Realisasi</th>
           </tr>
         </thead>
         <tbody>
-          {projects.slice(0, 8).map((row) => (
+          {orderedProjects.map((row) => (
             <tr key={row.project_id}>
               <td>{row.nama_proyek}</td>
               <td>{row.client_nama}</td>
               <td>{formatMoney(row.total_biaya)}</td>
               <td>{formatMoney(row.budget)}</td>
-              <td><span className="status-chip">{row.status_budget}</span></td>
+              <td className={budgetDelta(row) > 0 ? "text-destructive" : ""}>{budgetDelta(row) > 0 ? "+" : ""}{formatMoney(budgetDelta(row))}</td>
+              <td><span className={`status-chip ${budgetTone(row)}`}>{formatNumber(row.pct_budget_terpakai)}%</span></td>
             </tr>
           ))}
         </tbody>
@@ -531,16 +756,17 @@ function ProjectTable({ projects }) {
 function BlockedList({ tasks }) {
   return (
     <div className="blocked-list">
-      {tasks.map((task) => (
-        <article key={`${task.nama_tugas}-${task.assigned_to}-${task.tanggal}`}>
-          <AlertTriangle size={16} />
-          <div>
-            <strong>{task.nama_tugas}</strong>
-            <span>{task.nama_proyek} - {task.assigned_to}</span>
-          </div>
-          <p>{formatNumber(task.jam_terhambat)} jam</p>
-        </article>
-      ))}
+    {tasks.map((task) => (
+      <article key={`${task.nama_tugas}-${task.assigned_to}-${task.tanggal}`}>
+        <AlertTriangle size={16} />
+        <div>
+          <strong>{task.nama_tugas}</strong>
+          <span>{task.nama_proyek} · {task.assigned_to} · deadline {formatDate(task.tanggal)}</span>
+        </div>
+        <div className="blocked-meta"><span className="priority-chip">Prioritas {task.priority || "-"}</span><p>{formatNumber(task.jam_terhambat)} jam terlambat</p></div>
+      </article>
+    ))}
+    {!tasks.length ? <p className="empty-state">Tidak ada task yang cocok dengan filter saat ini.</p> : null}
     </div>
   );
 }

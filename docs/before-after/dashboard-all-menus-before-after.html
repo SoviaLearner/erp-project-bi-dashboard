@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ERP Project BI Dashboard — Before / After Semua Menu</title>
+  <style>
+    :root { color-scheme: light; font-family: Arial, sans-serif; background: #eef3f8; color: #172033; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px; }
+    header { margin: 0 auto 24px; max-width: 2400px; }
+    h1 { margin: 0 0 6px; font-size: 28px; }
+    header p { color: #52637b; margin: 0; }
+    .menu { background: #fff; border: 1px solid #cbd5e1; border-radius: 14px; margin: 0 auto 24px; max-width: 2400px; overflow: hidden; }
+    .menu h2 { font-size: 20px; margin: 0; padding: 14px 18px; }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 0 16px 16px; }
+    figure { margin: 0; border: 1px solid #d5dce6; border-radius: 10px; overflow: hidden; }
+    figcaption { padding: 10px 12px; font-weight: 700; }
+    .before figcaption { color: #b91c1c; background: #fee2e2; }
+    .after figcaption { color: #15803d; background: #dcfce7; }
+    img { display: block; width: 100%; height: auto; }
+    .note { color: #52637b; font-size: 14px; line-height: 1.5; padding: 0 18px 16px; }
+    @media (max-width: 1000px) { body { padding: 12px; } .pair { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>ERP Project BI Dashboard — Before / After Semua Menu</h1>
+    <p>Panel kiri adalah Before dan panel kanan adalah After. Screenshot diambil pada ukuran viewport yang sama agar perubahan dapat dibandingkan langsung.</p>
+  </header>
+
+  <section class="menu"><h2>Overview</h2><div class="pair"><figure class="before"><figcaption>BEFORE</figcaption><img src="before-overview.png" alt="Overview sebelum perbaikan" /></figure><figure class="after"><figcaption>AFTER</figcaption><img src="after-overview.png" alt="Overview sesudah perbaikan" /></figure></div><div class="note">Before: status task masih donut, area tren dominan, dan belum ada insight/filter. After: insight utama, KPI konsisten, filter global, line chart lebih bersih, dan bar status task.</div></section>
+  <section class="menu"><h2>Forecast</h2><div class="pair"><figure class="before"><figcaption>BEFORE</figcaption><img src="before-forecast.png" alt="Forecast sebelum perbaikan" /></figure><figure class="after"><figcaption>AFTER</figcaption><img src="after-forecast.png" alt="Forecast sesudah perbaikan" /></figure></div><div class="note">Before: area chart membuat fokus selisih aktual–forecast kurang jelas. After: judul berbasis insight, titik merah pada selisih terbesar, metrik MAE/MAPE, dan model terbaik.</div></section>
+  <section class="menu"><h2>Project</h2><div class="pair"><figure class="before"><figcaption>BEFORE</figcaption><img src="before-project.png" alt="Project sebelum perbaikan" /></figure><figure class="after"><figcaption>AFTER</figcaption><img src="after-project.png" alt="Project sesudah perbaikan" /></figure></div><div class="note">Before: banyak project ditampilkan tanpa urutan risiko. After: Top 10 berdasarkan selisih budget, warna status bermakna, dan kolom selisih serta realisasi budget.</div></section>
+  <section class="menu"><h2>Resource</h2><div class="pair"><figure class="before"><figcaption>BEFORE</figcaption><img src="before-resource.png" alt="Resource sebelum perbaikan" /></figure><figure class="after"><figcaption>AFTER</figcaption><img src="after-resource.png" alt="Resource sesudah perbaikan" /></figure></div><div class="note">Before: arti bubble dan kuadran belum dijelaskan. After: legenda, garis rata-rata, kuadran, dan daftar karyawan prioritas pemantauan.</div></section>
+  <section class="menu"><h2>Risk</h2><div class="pair"><figure class="before"><figcaption>BEFORE</figcaption><img src="before-risk.png" alt="Risk sebelum perbaikan" /></figure><figure class="after"><figcaption>AFTER</figcaption><img src="after-risk.png" alt="Risk sesudah perbaikan" /></figure></div><div class="note">Before: risiko belum dirangkum berdasarkan urgensi. After: prioritas, PIC, deadline, jam terhambat, dan distribusi status task berbentuk bar horizontal.</div></section>
+  <section class="menu"><h2>Pipeline</h2><div class="pair"><figure class="before"><figcaption>BEFORE</figcaption><img src="before-pipeline.png" alt="Pipeline sebelum perbaikan" /></figure><figure class="after"><figcaption>AFTER</figcaption><img src="after-pipeline.png" alt="Pipeline sesudah perbaikan" /></figure></div><div class="note">Before: flow masih teknis. After: pesan aliran data dan readiness lebih jelas sehingga pembaca memahami kesiapan pipeline.</div></section>
+</body>
+</html>

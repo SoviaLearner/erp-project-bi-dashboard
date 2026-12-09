@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ERP Project BI Dashboard — Before After</title>
+  <style>
+    :root { color-scheme: light; font-family: Inter, Arial, sans-serif; background: #e8eef6; color: #172033; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 28px; }
+    header { margin: 0 auto 18px; max-width: 2400px; }
+    h1 { font-size: 28px; margin: 0 0 6px; }
+    p { color: #52637b; font-size: 14px; margin: 0; }
+    .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 0 auto; max-width: 2400px; }
+    figure { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; box-shadow: 0 12px 30px rgba(15,23,42,.08); margin: 0; overflow: hidden; }
+    figcaption { align-items: center; display: flex; justify-content: space-between; padding: 14px 16px; }
+    figcaption strong { font-size: 17px; }
+    .tag { border-radius: 999px; font-size: 11px; font-weight: 800; padding: 6px 10px; }
+    .before .tag { background: #fee2e2; color: #b91c1c; }
+    .after .tag { background: #dcfce7; color: #15803d; }
+    img { display: block; height: auto; width: 100%; }
+    .notes { display: grid; gap: 18px; grid-template-columns: 1fr 1fr; margin: 18px auto 0; max-width: 2400px; }
+    .note { background: #fff; border-left: 4px solid #0ea5e9; border-radius: 8px; padding: 14px 16px; }
+    .note strong { display: block; font-size: 13px; margin-bottom: 6px; }
+    .note span { color: #52637b; font-size: 13px; line-height: 1.5; }
+    @media (max-width: 1000px) { body { padding: 16px; } .compare, .notes { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>ERP Project BI Dashboard — Before / After</h1>
+    <p>Perbandingan halaman Overview pada ukuran layar yang sama. Versi setelah perbaikan menekankan insight, prioritas risiko, dan keterbandingan nilai.</p>
+  </header>
+  <main class="compare">
+    <figure class="before">
+      <figcaption><strong>Before — kondisi awal</strong><span class="tag">Donut & area dominan</span></figcaption>
+      <img src="dashboard-before-overview-wait.png" alt="Dashboard overview sebelum perbaikan" />
+    </figure>
+    <figure class="after">
+      <figcaption><strong>After — hasil perbaikan</strong><span class="tag">Insight & aksi lebih jelas</span></figcaption>
+      <img src="dashboard-after-overview.png" alt="Dashboard overview setelah perbaikan" />
+    </figure>
+  </main>
+  <section class="notes">
+    <div class="note"><strong>Yang berubah</strong><span>Insight utama ditambahkan di bawah judul, istilah KPI distandarkan, filter global tersedia, dan kartu generik diganti dengan insight bisnis serta aksi yang disarankan.</span></div>
+    <div class="note"><strong>Yang dibuat lebih mudah dibaca</strong><span>Donut status task diganti bar horizontal, area chart dihilangkan, selisih forecast terbesar diberi titik merah, dan warna status memiliki makna operasional.</span></div>
+  </section>
+</body>
+</html>

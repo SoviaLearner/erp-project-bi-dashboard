@@ -4,17 +4,27 @@ const pg = require("pg");
 
 const { Pool } = pg;
 
-const PORT = Number(process.env.API_PORT || 4000);
+const PORT = Number(process.env.PORT || process.env.API_PORT || 4000);
+const databaseUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL;
 
-const pool = new Pool({
-  host: process.env.PGHOST || "localhost",
-  port: Number(process.env.PGPORT || 5432),
-  database: process.env.PGDATABASE || "erp_project_oltp_new",
-  user: process.env.PGUSER || "postgres",
-  password: process.env.PGPASSWORD || "admin",
-  max: 6,
-  idleTimeoutMillis: 30000
-});
+const pool = new Pool(
+  databaseUrl
+    ? {
+        connectionString: databaseUrl,
+        ssl: { rejectUnauthorized: false },
+        max: 6,
+        idleTimeoutMillis: 30000
+      }
+    : {
+        host: process.env.PGHOST || "localhost",
+        port: Number(process.env.PGPORT || 5432),
+        database: process.env.PGDATABASE || "erp_project_oltp_new",
+        user: process.env.PGUSER || "postgres",
+        password: process.env.PGPASSWORD || "admin",
+        max: 6,
+        idleTimeoutMillis: 30000
+      }
+);
 
 async function query(text, params) {
   const result = await pool.query(text, params);
@@ -153,7 +163,7 @@ async function getDashboardPayload() {
   ] = await Promise.all([
     query("select * from datamart.vw_dashboard_kpi"),
     query("select * from datamart.vw_dashboard_monthly_trend order by periode_bulan"),
-    query("select * from datamart.vw_dashboard_project_overview order by total_biaya desc nulls last limit 12"),
+    query("select * from datamart.vw_dashboard_project_overview order by (total_biaya - budget) desc nulls last limit 12"),
     query("select status_tugas, kategori_status, sum(jumlah_tugas) jumlah_tugas, sum(total_jam) total_jam, sum(total_biaya) total_biaya from datamart.vw_dashboard_task_status group by status_tugas, kategori_status order by jumlah_tugas desc"),
     query("select * from datamart.vw_dashboard_employee_utilization order by total_jam desc limit 12"),
     query("select * from datamart.vw_erd_oltp_readiness order by entity_name"),
@@ -225,6 +235,6 @@ const server = http.createServer(async (request, response) => {
   sendJson(response, 404, { error: "Route tidak ditemukan" });
 });
 
-server.listen(PORT, () => {
-  console.log(`Dashboard API running at http://localhost:${PORT}`);
+server.listen(PORT, "0.0.0.0", () => {
+  console.log(`Dashboard API running on port ${PORT}`);
 });

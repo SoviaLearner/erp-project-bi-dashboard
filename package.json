@@ -6,6 +6,7 @@
     "dev": "next dev",
     "dev:web": "next dev -p 3005",
     "dev:api": "node services/dashboard-api/server.js",
+    "snapshot": "node scripts/export_dashboard_snapshot.js",
     "build": "next build",
     "start": "next start",
     "lint": "next lint"
