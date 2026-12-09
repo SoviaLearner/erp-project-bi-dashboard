@@ -343,6 +343,30 @@ input {
   padding: 0 9px;
 }
 
+.filter-status {
+  align-items: center;
+  color: var(--blue);
+  display: flex;
+  font-size: 11px;
+  gap: 8px;
+  min-height: 38px;
+  white-space: nowrap;
+}
+
+.filter-reset {
+  background: var(--button);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  padding: 5px 9px;
+}
+
+.filter-reset:hover {
+  border-color: var(--blue);
+}
+
 .mini-stat-grid {
   display: grid;
   gap: 12px;

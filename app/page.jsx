@@ -180,14 +180,18 @@ function InfoCard({ icon: Icon, title, children }) {
   );
 }
 
-function FilterBar({ data, filters, onChange }) {
-  const periods = [...new Set((data.monthly || []).map((row) => String(row.tahun)))];
+function FilterBar({ data, filters, onChange, onReset }) {
+  const periods = [...new Map((data.monthly || []).map((row) => {
+    const value = row.monthLabel || String(row.tahun);
+    return [value, { value, label: value }];
+  })).values()];
   const projects = [...new Set((data.projects || []).map((row) => row.nama_proyek))];
   const statuses = [...new Set((data.projects || []).map((row) => row.status_proyek))];
   const people = [...new Set([
     ...(data.employees || []).map((row) => row.nama_lengkap),
     ...(data.blockedTasks || []).map((row) => row.assigned_to)
   ])].sort();
+  const activeFilterCount = Object.values(filters).filter((value) => value !== "all").length;
 
   return (
     <section className="filter-bar" aria-label="Filter global dashboard">
@@ -196,7 +200,7 @@ function FilterBar({ data, filters, onChange }) {
         Periode
         <select value={filters.period} onChange={(event) => onChange("period", event.target.value)}>
           <option value="all">Semua periode</option>
-          {periods.map((period) => <option key={period} value={period}>{period}</option>)}
+          {periods.map((period) => <option key={period.value} value={period.value}>{period.label}</option>)}
         </select>
       </label>
       <label>
@@ -220,6 +224,10 @@ function FilterBar({ data, filters, onChange }) {
           {people.map((person) => <option key={person} value={person}>{person}</option>)}
         </select>
       </label>
+      <div className="filter-status" aria-live="polite">
+        <span>{activeFilterCount ? `${activeFilterCount} filter aktif` : "Semua data"}</span>
+        {activeFilterCount ? <button type="button" className="filter-reset" onClick={onReset}>Reset</button> : null}
+      </div>
     </section>
   );
 }
@@ -303,7 +311,7 @@ export default function Dashboard() {
 
   const filteredMonthly = useMemo(() => {
     if (!data) return [];
-    return data.monthly.filter((row) => filters.period === "all" || String(row.tahun) === filters.period);
+    return data.monthly.filter((row) => filters.period === "all" || (row.monthLabel || String(row.tahun)) === filters.period);
   }, [data, filters.period]);
 
   const filteredProjects = useMemo(() => {
@@ -322,17 +330,26 @@ export default function Dashboard() {
 
   const filteredBlockedTasks = useMemo(() => {
     if (!data) return [];
+    const projectStatusByName = new Map((data.projects || []).map((row) => [row.nama_proyek, row.status_proyek]));
     return data.blockedTasks.filter((row) => {
       const projectMatch = filters.project === "all" || row.nama_proyek === filters.project;
       const picMatch = filters.pic === "all" || row.assigned_to === filters.pic;
-      return projectMatch && picMatch;
+      const statusMatch = filters.status === "all" || projectStatusByName.get(row.nama_proyek) === filters.status;
+      const periodMatch = filters.period === "all" || new Date(row.tanggal).toLocaleDateString("id-ID", { month: "short", year: "2-digit" }) === filters.period;
+      return projectMatch && picMatch && statusMatch && periodMatch;
     });
-  }, [data, filters.pic, filters.project]);
+  }, [data, filters.period, filters.pic, filters.project, filters.status]);
 
   const filteredStatuses = useMemo(() => {
     if (!data) return [];
-    return [...data.statuses].sort((a, b) => numeric(b.jumlah_tugas) - numeric(a.jumlah_tugas));
-  }, [data]);
+    const hasNarrowingFilter = Object.values(filters).some((value) => value !== "all");
+    return data.statuses
+      .map((row) => row.status_tugas === "Blocked" && hasNarrowingFilter
+        ? { ...row, jumlah_tugas: filteredBlockedTasks.length }
+        : row)
+      .filter((row) => !hasNarrowingFilter || numeric(row.jumlah_tugas) > 0)
+      .sort((a, b) => numeric(b.jumlah_tugas) - numeric(a.jumlah_tugas));
+  }, [data, filteredBlockedTasks, filters]);
 
   const monthlyChart = useMemo(() => {
     if (!data || !filteredMonthly.length) return null;
@@ -469,10 +486,39 @@ export default function Dashboard() {
   }
 
   const kpi = data.kpi || {};
+  const filteredKpi = useMemo(() => {
+    const projectScopeActive = filters.project !== "all" || filters.status !== "all";
+    const periodScopeActive = filters.period !== "all";
+    const projectRows = filteredProjects;
+    const monthlyRows = filteredMonthly;
+    const projectCost = projectRows.reduce((sum, row) => sum + numeric(row.total_biaya), 0);
+    const projectBudget = projectRows.reduce((sum, row) => sum + numeric(row.budget), 0);
+    const projectHours = projectRows.reduce((sum, row) => sum + numeric(row.total_jam), 0);
+    const projectTasks = projectRows.reduce((sum, row) => sum + numeric(row.jumlah_tugas), 0);
+    const monthlyCost = monthlyRows.reduce((sum, row) => sum + numeric(row.total_biaya), 0);
+    const monthlyHours = monthlyRows.reduce((sum, row) => sum + numeric(row.total_jam), 0);
+    const monthlyLogs = monthlyRows.reduce((sum, row) => sum + numeric(row.jumlah_log), 0);
+    const totalBudget = projectScopeActive ? projectBudget : numeric(kpi.total_budget_proyek);
+    const totalCost = projectScopeActive ? projectCost : periodScopeActive ? monthlyCost : numeric(kpi.total_biaya_aktual);
+    return {
+      ...kpi,
+      total_proyek: projectScopeActive ? projectRows.length : periodScopeActive ? Math.max(...monthlyRows.map((row) => numeric(row.jumlah_proyek_aktif)), 0) : kpi.total_proyek,
+      total_karyawan_aktif: filters.pic !== "all" ? filteredEmployees.length : kpi.total_karyawan_aktif,
+      total_tugas: projectScopeActive ? projectTasks : kpi.total_tugas,
+      total_timesheet: periodScopeActive ? monthlyLogs : kpi.total_timesheet,
+      total_jam_kerja: projectScopeActive ? projectHours : periodScopeActive ? monthlyHours : kpi.total_jam_kerja,
+      total_biaya_aktual: totalCost,
+      total_budget_proyek: totalBudget,
+      pct_budget_terpakai: totalBudget ? (totalCost / totalBudget) * 100 : 0
+    };
+  }, [data, filteredEmployees, filteredMonthly, filteredProjects, filters, kpi]);
   const nextForecast = data.forecasting.nextForecast;
   const activeLabel = sections.find((item) => item.id === activeSection)?.label;
   const chartOptions = buildChartOptions(theme);
-  const blockedTotal = numeric(data.statuses.find((row) => row.status_tugas === "Blocked")?.jumlah_tugas);
+  const hasNarrowingFilter = Object.values(filters).some((value) => value !== "all");
+  const blockedTotal = hasNarrowingFilter
+    ? filteredBlockedTasks.length
+    : numeric(data.statuses.find((row) => row.status_tugas === "Blocked")?.jumlah_tugas);
   const blockedHours = filteredBlockedTasks.reduce((sum, row) => sum + numeric(row.jam_terhambat), 0);
   const rankedProjects = filteredProjects.slice().sort((a, b) => budgetDelta(b) - budgetDelta(a));
   const overBudgetProjects = rankedProjects.filter((row) => budgetDelta(row) > 0);
@@ -558,15 +604,15 @@ export default function Dashboard() {
           </div>
         </header>
 
-        <FilterBar data={data} filters={filters} onChange={handleFilterChange} />
+        <FilterBar data={data} filters={filters} onChange={handleFilterChange} onReset={() => setFilters({ period: "all", project: "all", status: "all", pic: "all" })} />
 
         {activeSection === "overview" ? (
           <>
             <section className="kpi-grid">
-              <KpiCard icon={BriefcaseBusiness} label="Project" value={formatNumber(kpi.total_proyek)} detail={`${formatNumber(kpi.total_timesheet)} timesheet`} tone="blue" />
-              <KpiCard icon={Users} label="Karyawan Aktif pada Proyek Berjalan" value={formatNumber(kpi.total_karyawan_aktif)} detail={`${formatNumber(kpi.total_tugas)} task`} tone="teal" />
-              <KpiCard icon={Clock3} label="Total Jam Kerja Tercatat" value={formatNumber(kpi.total_jam_kerja)} detail="akumulasi fact table" tone="amber" />
-              <KpiCard icon={TrendingUp} label="Total Biaya Aktual" value={formatMoney(kpi.total_biaya_aktual)} detail={`${formatNumber(kpi.pct_budget_terpakai)}% dari budget`} tone="rose" />
+              <KpiCard icon={BriefcaseBusiness} label="Project" value={formatNumber(filteredKpi.total_proyek)} detail={`${formatNumber(filteredKpi.total_timesheet)} timesheet`} tone="blue" />
+              <KpiCard icon={Users} label="Karyawan Aktif pada Proyek Berjalan" value={formatNumber(filteredKpi.total_karyawan_aktif)} detail={`${formatNumber(filteredKpi.total_tugas)} task`} tone="teal" />
+              <KpiCard icon={Clock3} label="Total Jam Kerja Tercatat" value={formatNumber(filteredKpi.total_jam_kerja)} detail="akumulasi fact table" tone="amber" />
+              <KpiCard icon={TrendingUp} label="Total Biaya Aktual" value={formatMoney(filteredKpi.total_biaya_aktual)} detail={`${formatNumber(filteredKpi.pct_budget_terpakai)}% dari budget`} tone="rose" />
             </section>
 
             <section className="info-grid insight-grid">
