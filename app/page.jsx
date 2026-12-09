@@ -285,9 +285,13 @@ export default function Dashboard() {
     try {
       const apiBaseUrl =
         process.env.NEXT_PUBLIC_DASHBOARD_API_URL || "http://localhost:4000";
+      const isVercelSnapshot =
+        typeof window !== "undefined" && window.location.hostname.endsWith(".vercel.app");
+      const useStaticSnapshot =
+        process.env.NEXT_PUBLIC_STATIC_DATA === "true" || isVercelSnapshot;
       const endpoint =
-        process.env.NEXT_PUBLIC_STATIC_DATA === "true"
-          ? "./dashboard.json"
+        useStaticSnapshot
+          ? "/dashboard.json"
           : `${apiBaseUrl}/api/dashboard`;
       const response = await fetch(endpoint, { cache: "no-store" });
       const payload = await response.json();
