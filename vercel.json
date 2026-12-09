@@ -1,7 +1,6 @@
 {
   "framework": "nextjs",
   "buildCommand": "npm run build",
-  "outputDirectory": "out",
   "env": {
     "NEXT_PUBLIC_STATIC_DATA": "true"
   }

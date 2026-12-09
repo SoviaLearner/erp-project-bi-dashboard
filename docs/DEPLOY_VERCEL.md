@@ -1,6 +1,6 @@
 # Deploy ERP Project BI Dashboard ke Vercel
 
-Konfigurasi `vercel.json` sudah disiapkan untuk mode static snapshot. Data dashboard dibaca dari `public/dashboard.json`, sehingga deployment tidak bergantung pada PostgreSQL lokal atau API localhost.
+Konfigurasi `vercel.json` sudah disiapkan untuk mode snapshot. Vercel memakai builder Next.js standar, sedangkan data dashboard dibaca dari `public/dashboard.json`, sehingga deployment tidak bergantung pada PostgreSQL lokal atau API localhost.
 
 ## Alur pembaruan data
 
