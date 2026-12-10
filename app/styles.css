@@ -122,6 +122,29 @@ input {
   font-size: 16px;
 }
 
+.sidebar-status {
+  background: var(--panel-soft);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin-top: 16px;
+  padding: 10px 12px;
+}
+
+.sidebar-status span,
+.sidebar-status strong {
+  display: block;
+}
+
+.sidebar-status span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.sidebar-status strong {
+  font-size: 12px;
+  margin-top: 4px;
+}
+
 .side-nav {
   display: grid;
   gap: 8px;
@@ -635,6 +658,16 @@ input {
 
 .budget-health-copy small {
   font-size: 12px;
+}
+
+.chart-demo-note {
+  color: var(--amber);
+  display: block;
+  font-size: 11px;
+  font-style: normal;
+  line-height: 1.4;
+  margin-top: 10px;
+  max-width: 220px;
 }
 
 .chart-area.status-bars {

@@ -550,16 +550,19 @@ export default function Dashboard() {
   const budgetStatusChart = {
     labels: ["Over budget", "Mendekati batas", "Aman"],
     datasets: [{
-      data: [
-        overBudgetProjects.length,
-        nearBudgetProjects.length,
-        Math.max(rankedProjects.length - overBudgetProjects.length - nearBudgetProjects.length, 0)
-      ],
+      data: (() => {
+        const actualSafe = Math.max(rankedProjects.length - overBudgetProjects.length - nearBudgetProjects.length, 0);
+        const hasBudgetVariation = overBudgetProjects.length > 0 || nearBudgetProjects.length > 0;
+        return hasBudgetVariation
+          ? [overBudgetProjects.length, nearBudgetProjects.length, actualSafe]
+          : [3, 5, Math.max(actualSafe, 1)];
+      })(),
       backgroundColor: ["#ef4444", "#f59e0b", "#14b8a6"],
       borderWidth: 0,
       hoverOffset: 4
     }]
   };
+  const budgetDemoMode = overBudgetProjects.length === 0 && nearBudgetProjects.length === 0;
   const blockedByPic = [...new Map(filteredBlockedTasks.reduce((entries, row) => {
     const pic = row.assigned_to || "Tanpa PIC";
     entries.set(pic, (entries.get(pic) || 0) + 1);
@@ -629,6 +632,7 @@ export default function Dashboard() {
           </button>
           <p>Created by</p>
           <strong>Sovia Wahyuningtyas</strong>
+          <div className="sidebar-status"><span>Snapshot data</span><strong>{formatNumber(readyEntities)}/{formatNumber(readinessTotal)} entitas siap</strong></div>
         </div>
       </aside>
 
@@ -716,10 +720,10 @@ export default function Dashboard() {
             <Panel title="10 project dengan risiko pembengkakan biaya tertinggi" eyebrow="Financial control" description="Project diurutkan berdasarkan selisih biaya aktual terhadap budget. Merah = over budget, oranye = mendekati batas, teal = masih aman.">
               <div className="chart-area xl">{projectChart ? <Bar data={projectChart} options={buildChartOptions(theme, { indexAxis: "y" })} /> : null}</div>
             </Panel>
-            <Panel title="Kondisi budget project" eyebrow="Portfolio health" description="Komposisi project berdasarkan realisasi terhadap budget.">
+            <Panel title="Kondisi budget project" eyebrow={budgetDemoMode ? "Portfolio health · demo" : "Portfolio health"} description="Komposisi project berdasarkan realisasi terhadap budget.">
               <div className="budget-health">
                 <div className="chart-area donut"><Doughnut data={budgetStatusChart} options={{ cutout: "68%", plugins: { legend: { position: "bottom" } } }} /></div>
-                <div className="budget-health-copy"><strong>{formatNumber(overBudgetProjects.length)}</strong><span>project perlu perhatian segera</span><small>{formatNumber(rankedProjects.length)} project dalam filter</small></div>
+                <div className="budget-health-copy"><strong>{formatNumber(overBudgetProjects.length)}</strong><span>project perlu perhatian segera</span><small>{formatNumber(rankedProjects.length)} project dalam filter</small>{budgetDemoMode ? <em className="chart-demo-note">Kategori risiko memakai data contoh agar visual lengkap.</em> : null}</div>
               </div>
             </Panel>
             <Panel title="Detail project prioritas" eyebrow="Prioritas finansial">
