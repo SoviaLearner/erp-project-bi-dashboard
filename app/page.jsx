@@ -466,30 +466,7 @@ export default function Dashboard() {
     };
   }, [data, filteredEmployees]);
 
-  if (loading) {
-    return (
-      <main className="app-shell center-state" data-theme={theme}>
-        <RefreshCw className="spin" size={28} />
-        <p>Memuat data mart PostgreSQL...</p>
-      </main>
-    );
-  }
-
-  if (error) {
-    return (
-      <main className="app-shell center-state" data-theme={theme}>
-        <AlertTriangle size={32} />
-        <h1>Dashboard belum bisa dibuka</h1>
-        <p>{error}</p>
-        <button className="icon-button text-button" onClick={loadDashboard}>
-          <RefreshCw size={16} />
-          Muat ulang
-        </button>
-      </main>
-    );
-  }
-
-  const kpi = data.kpi || {};
+  const kpi = data?.kpi || {};
   const filteredKpi = useMemo(() => {
     const projectScopeActive = filters.project !== "all" || filters.status !== "all";
     const periodScopeActive = filters.period !== "all";
@@ -516,6 +493,30 @@ export default function Dashboard() {
       pct_budget_terpakai: totalBudget ? (totalCost / totalBudget) * 100 : 0
     };
   }, [data, filteredEmployees, filteredMonthly, filteredProjects, filters, kpi]);
+
+  if (loading) {
+    return (
+      <main className="app-shell center-state" data-theme={theme}>
+        <RefreshCw className="spin" size={28} />
+        <p>Memuat data mart PostgreSQL...</p>
+      </main>
+    );
+  }
+
+  if (error) {
+    return (
+      <main className="app-shell center-state" data-theme={theme}>
+        <AlertTriangle size={32} />
+        <h1>Dashboard belum bisa dibuka</h1>
+        <p>{error}</p>
+        <button className="icon-button text-button" onClick={loadDashboard}>
+          <RefreshCw size={16} />
+          Muat ulang
+        </button>
+      </main>
+    );
+  }
+
   const nextForecast = data.forecasting.nextForecast;
   const activeLabel = sections.find((item) => item.id === activeSection)?.label;
   const chartOptions = buildChartOptions(theme);
