@@ -418,7 +418,7 @@ input {
 }
 
 .info-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .dashboard-grid {
@@ -594,6 +594,47 @@ input {
 
 .chart-area.donut {
   height: 300px;
+}
+
+.budget-health {
+  align-items: center;
+  display: flex;
+  gap: 24px;
+  justify-content: center;
+  min-height: 300px;
+}
+
+.budget-health .chart-area.donut {
+  flex: 0 1 360px;
+  width: 100%;
+}
+
+.budget-health-copy {
+  min-width: 180px;
+}
+
+.budget-health-copy strong,
+.budget-health-copy span,
+.budget-health-copy small {
+  display: block;
+}
+
+.budget-health-copy strong {
+  color: var(--rose);
+  font-size: 30px;
+  line-height: 1;
+}
+
+.budget-health-copy span,
+.budget-health-copy small {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+  margin-top: 8px;
+}
+
+.budget-health-copy small {
+  font-size: 12px;
 }
 
 .chart-area.status-bars {
@@ -859,11 +900,23 @@ td {
 }
 
 .pipeline-flow article {
+  position: relative;
   background: var(--panel-soft);
   border: 1px solid var(--line);
   border-radius: 8px;
   min-height: 92px;
   padding: 12px;
+}
+
+.pipeline-flow article:not(:last-child)::after {
+  color: var(--blue);
+  content: "→";
+  font-size: 20px;
+  font-weight: 800;
+  position: absolute;
+  right: -19px;
+  top: 38px;
+  z-index: 1;
 }
 
 .pipeline-insight {
@@ -939,10 +992,9 @@ td {
   align-items: stretch;
   display: grid;
   gap: 10px;
-  grid-template-columns: 220px repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
 }
 
-.readiness-strip > div,
 .readiness-strip article {
   align-items: center;
   background: var(--panel);
@@ -954,8 +1006,50 @@ td {
   padding: 12px;
 }
 
-.readiness-strip > div {
+.pipeline-readiness-grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(240px, 0.35fr) minmax(0, 1fr);
+}
+
+.pipeline-readiness-grid > .panel {
+  min-width: 0;
+}
+
+.readiness-summary {
+  align-items: center;
+  display: flex;
+  gap: 14px;
+  min-height: 130px;
+}
+
+.readiness-chart {
+  flex: 0 0 118px;
+  height: 118px;
+}
+
+.readiness-summary strong,
+.readiness-summary span,
+.readiness-summary small {
+  display: block;
+}
+
+.readiness-summary strong {
   color: var(--ink);
+  font-size: 25px;
+  line-height: 1.1;
+}
+
+.readiness-summary span,
+.readiness-summary small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+  margin-top: 6px;
+}
+
+.readiness-summary small {
+  color: var(--teal);
   font-weight: 800;
 }
 
@@ -1033,6 +1127,14 @@ td {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .pipeline-readiness-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .budget-health {
+    gap: 12px;
+  }
+
   .filter-heading {
     grid-column: 1 / -1;
   }
@@ -1070,6 +1172,28 @@ td {
   .pipeline-flow,
   .forecast-summary {
     grid-template-columns: 1fr;
+  }
+
+  .pipeline-flow article:not(:last-child)::after {
+    content: "↓";
+    right: auto;
+    top: auto;
+    bottom: -20px;
+    left: 50%;
+  }
+
+  .budget-health {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .budget-health .chart-area.donut {
+    flex-basis: 250px;
+  }
+
+  .budget-health-copy {
+    min-width: 0;
+    text-align: center;
   }
 
   .filter-heading {

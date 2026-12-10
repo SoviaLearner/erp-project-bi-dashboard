@@ -20,8 +20,9 @@ import {
   UserRound,
   Workflow
 } from "lucide-react";
-import { Bar, Bubble, Line } from "react-chartjs-2";
+import { Bar, Bubble, Doughnut, Line } from "react-chartjs-2";
 import {
+  ArcElement,
   BarElement,
   CategoryScale,
   Chart as ChartJS,
@@ -34,6 +35,7 @@ import {
 import { useEffect, useMemo, useState } from "react";
 
 ChartJS.register(
+  ArcElement,
   BarElement,
   CategoryScale,
   Legend,
@@ -195,7 +197,7 @@ function FilterBar({ data, filters, onChange, onReset }) {
 
   return (
     <section className="filter-bar" aria-label="Filter global dashboard">
-      <div className="filter-heading"><Filter size={16} /><strong>Filter analisis</strong><span>Mempersempit tampilan visual dan daftar prioritas</span></div>
+      <div className="filter-heading"><Filter size={16} /><strong>Filter analisis</strong></div>
       <label>
         Periode
         <select value={filters.period} onChange={(event) => onChange("period", event.target.value)}>
@@ -533,7 +535,48 @@ export default function Dashboard() {
   const overloadedEmployees = filteredEmployees
     .filter((row) => numeric(row.jumlah_tugas) >= averageTask && numeric(row.total_jam) >= averageHours)
     .sort((a, b) => numeric(b.total_jam) - numeric(a.total_jam));
-  const readyEntities = (data.readiness || []).filter((row) => numeric(row.row_count) > 0).length;
+  const readinessRows = data.readiness || [];
+  const readinessTotal = readinessRows.length;
+  const readyEntities = readinessRows.filter((row) => numeric(row.row_count) > 0).length;
+  const readinessChart = {
+    labels: ["Data tersedia", "Belum tersedia"],
+    datasets: [{
+      data: [readyEntities, Math.max(readinessTotal - readyEntities, 0)],
+      backgroundColor: ["#14b8a6", "rgba(148, 163, 184, 0.22)"],
+      borderWidth: 0,
+      hoverOffset: 4
+    }]
+  };
+  const budgetStatusChart = {
+    labels: ["Over budget", "Mendekati batas", "Aman"],
+    datasets: [{
+      data: [
+        overBudgetProjects.length,
+        nearBudgetProjects.length,
+        Math.max(rankedProjects.length - overBudgetProjects.length - nearBudgetProjects.length, 0)
+      ],
+      backgroundColor: ["#ef4444", "#f59e0b", "#14b8a6"],
+      borderWidth: 0,
+      hoverOffset: 4
+    }]
+  };
+  const blockedByPic = [...new Map(filteredBlockedTasks.reduce((entries, row) => {
+    const pic = row.assigned_to || "Tanpa PIC";
+    entries.set(pic, (entries.get(pic) || 0) + 1);
+    return entries;
+  }, new Map())).entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 8);
+  const blockedByPicChart = {
+    labels: blockedByPic.map(([pic]) => pic),
+    datasets: [{
+      label: "Task Blocked",
+      data: blockedByPic.map(([, count]) => count),
+      backgroundColor: "#ef4444",
+      borderRadius: 5,
+      borderWidth: 0
+    }]
+  };
   const sectionInsights = {
     overview: blockedTotal ? `${formatNumber(blockedTotal)} task masih Blocked; fokuskan rapat operasional pada PIC dan project yang menahan progress.` : `Forecast ${data.forecasting.bestModel} menjadi acuan biaya berikutnya sebesar ${formatMoney(nextForecast)}.`,
     forecast: `Forecast ${data.forecasting.bestModel} memiliki error terendah; gunakan ${formatMoney(nextForecast)} sebagai acuan biaya periode berikutnya.`,
@@ -592,9 +635,9 @@ export default function Dashboard() {
       <section className="content-shell">
         <header className="topbar">
           <div>
-            <p>PostgreSQL, Next.js, Chart.js, Microservice API</p>
+            <p>ERP Project BI</p>
             <h1>ERP Project BI Dashboard</h1>
-            <span>{activeLabel} · data mart ERP Project</span>
+            <span>{activeLabel}</span>
             <div className="insight-callout">
               <Target size={16} />
               <span><strong>Insight utama:</strong> {insightText}</span>
@@ -673,6 +716,12 @@ export default function Dashboard() {
             <Panel title="10 project dengan risiko pembengkakan biaya tertinggi" eyebrow="Financial control" description="Project diurutkan berdasarkan selisih biaya aktual terhadap budget. Merah = over budget, oranye = mendekati batas, teal = masih aman.">
               <div className="chart-area xl">{projectChart ? <Bar data={projectChart} options={buildChartOptions(theme, { indexAxis: "y" })} /> : null}</div>
             </Panel>
+            <Panel title="Kondisi budget project" eyebrow="Portfolio health" description="Komposisi project berdasarkan realisasi terhadap budget.">
+              <div className="budget-health">
+                <div className="chart-area donut"><Doughnut data={budgetStatusChart} options={{ cutout: "68%", plugins: { legend: { position: "bottom" } } }} /></div>
+                <div className="budget-health-copy"><strong>{formatNumber(overBudgetProjects.length)}</strong><span>project perlu perhatian segera</span><small>{formatNumber(rankedProjects.length)} project dalam filter</small></div>
+              </div>
+            </Panel>
             <Panel title="Detail project prioritas" eyebrow="Prioritas finansial">
               <ProjectTable projects={filteredProjects} />
             </Panel>
@@ -735,6 +784,9 @@ export default function Dashboard() {
             <Panel title="Distribusi status task" eyebrow="Operational risk" description="Blocked menjadi sinyal risiko utama untuk ditindaklanjuti.">
               <div className="chart-area status-bars">{statusChart ? <Bar data={statusChart} options={buildChartOptions(theme, { indexAxis: "y", plugins: { legend: { display: false } } })} /> : null}</div>
             </Panel>
+            <Panel title="Blocked per PIC" eyebrow="Risk ownership" description="PIC dengan task terhambat terbanyak.">
+              <div className="chart-area status-bars">{blockedByPic.length ? <Bar data={blockedByPicChart} options={buildChartOptions(theme, { indexAxis: "y", plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { precision: 0, color: theme === "dark" ? "#a8b3c7" : "#64748b" }, grid: { color: theme === "dark" ? "rgba(148, 163, 184, 0.18)" : "#e2e8f0" } }, y: { grid: { display: false }, ticks: { color: theme === "dark" ? "#a8b3c7" : "#64748b" } } } })} /> : <p className="empty-state">Tidak ada task Blocked pada filter saat ini.</p>}</div>
+            </Panel>
           </section>
         ) : null}
 
@@ -742,12 +794,12 @@ export default function Dashboard() {
           <section className="single-grid">
             <section className="pipeline-insight">
               <Database size={18} />
-              <div><strong>Pesan utama pipeline</strong><span>Data bergerak satu arah dari sumber ERP ke Data Mart, lalu dibaca oleh API dan dashboard. Ini memisahkan proses transaksi dari analisis.</span></div>
-              <span className="pipeline-ready"><CheckCircle2 size={15} /> {formatNumber(readyEntities)}/{formatNumber((data.readiness || []).length)} entitas siap</span>
+              <div><strong>Status pipeline</strong><span>{formatNumber(readyEntities)} dari {formatNumber(readinessTotal)} entitas memiliki data dan siap dianalisis.</span></div>
+              <span className="pipeline-ready"><CheckCircle2 size={15} /> Data siap</span>
             </section>
-            <Panel title="Data mengalir dari ERP ke keputusan" eyebrow="Architecture" description="Gunakan alur ini untuk menjelaskan titik kontrol: ekstraksi, transformasi, validasi, lalu penyajian insight ke pengguna.">
+            <Panel title="Alur data" eyebrow="Pipeline" description="Sumber ERP diproses hingga menjadi insight dashboard.">
               <div className="pipeline-flow">
-                {["OLTP ERP", "Extract", "Transform", "Load Star Schema", "Analytical Views", "API Microservice", "Next.js Dashboard"].map((step, index) => (
+                {["Sumber ERP", "Extract", "Transform", "Data Mart", "Analytical Views", "API", "Dashboard"].map((step, index) => (
                   <article key={step}>
                     <span>{index + 1}</span>
                     <strong>{step}</strong>
@@ -756,14 +808,21 @@ export default function Dashboard() {
               </div>
             </Panel>
 
-            <section className="readiness-strip">
-              <div><Database size={18} /><span>OLTP ERD readiness</span></div>
-              {data.readiness.map((row) => (
+            <section className="pipeline-readiness-grid">
+              <Panel title="Kesiapan data" eyebrow="Data quality" description="Entitas dengan jumlah baris yang tersedia.">
+                <div className="readiness-summary">
+                  <div className="chart-area readiness-chart"><Doughnut data={readinessChart} options={{ cutout: "72%", plugins: { legend: { display: false }, tooltip: { callbacks: { label: (context) => `${context.label}: ${formatNumber(context.raw)} entitas` } } } }} /></div>
+                  <div><strong>{formatNumber(readyEntities)}/{formatNumber(readinessTotal)}</strong><span>entitas siap digunakan</span><small>{formatNumber(readinessTotal ? (readyEntities / readinessTotal) * 100 : 0)}% coverage</small></div>
+                </div>
+              </Panel>
+              <section className="readiness-strip" aria-label="Kesiapan entitas data">
+              {readinessRows.map((row) => (
                 <article key={row.entity_name}>
                   <div><strong>{row.entity_name}</strong><span>{formatNumber(row.row_count)} baris</span></div>
-                  <span className="readiness-badge"><CheckCircle2 size={13} /> Ready</span>
+                  <span className="readiness-badge"><CheckCircle2 size={13} /> Tersedia</span>
                 </article>
               ))}
+              </section>
             </section>
           </section>
         ) : null}
