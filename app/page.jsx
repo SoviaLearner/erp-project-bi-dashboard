@@ -602,6 +602,14 @@ export default function Dashboard() {
         >
           <ChevronLeft size={15} />
         </button>
+        <button
+          className="mobile-sidebar-close"
+          type="button"
+          aria-label="Tutup menu"
+          onClick={() => setMobileMenuOpen(false)}
+        >
+          <X size={19} />
+        </button>
         <div className="brand-block">
           <div className="brand-mark">SW</div>
           <div>

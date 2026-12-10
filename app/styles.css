@@ -241,7 +241,8 @@ input {
 }
 
 .mobile-menu-toggle,
-.mobile-menu-backdrop {
+.mobile-menu-backdrop,
+.mobile-sidebar-close {
   display: none;
 }
 
@@ -1243,7 +1244,7 @@ td {
   .mobile-menu-toggle {
     display: inline-flex;
     position: relative;
-    z-index: 32;
+    z-index: 1;
   }
 
   .topbar > div:first-child {
@@ -1258,8 +1259,24 @@ td {
     display: none;
   }
 
+  .mobile-sidebar-close {
+    align-items: center;
+    background: var(--button);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--ink);
+    cursor: pointer;
+    display: inline-flex;
+    height: 38px;
+    justify-content: center;
+    position: absolute;
+    right: 16px;
+    top: 20px;
+    width: 38px;
+  }
+
   .side-nav {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: 1fr;
   }
 
   .sidebar-footer {
