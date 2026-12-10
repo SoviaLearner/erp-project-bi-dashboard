@@ -12,6 +12,7 @@ import {
   Filter,
   Gauge,
   LineChart,
+  Menu,
   Moon,
   RefreshCw,
   Target,
@@ -19,7 +20,8 @@ import {
   TrendingUp,
   Users,
   UserRound,
-  Workflow
+  Workflow,
+  X
 } from "lucide-react";
 import { Bar, Bubble, Doughnut, Line } from "react-chartjs-2";
 import {
@@ -281,6 +283,7 @@ export default function Dashboard() {
   const [activeSection, setActiveSection] = useState("overview");
   const [theme, setTheme] = useState("dark");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [filters, setFilters] = useState({ period: "all", project: "all", status: "all", pic: "all" });
 
   async function loadDashboard() {
@@ -588,7 +591,7 @@ export default function Dashboard() {
   const handleFilterChange = (key, value) => setFilters((current) => ({ ...current, [key]: value }));
 
   return (
-    <main className={`app-shell dashboard-shell${sidebarCollapsed ? " sidebar-collapsed" : ""}`} data-theme={theme}>
+    <main className={`app-shell dashboard-shell${sidebarCollapsed ? " sidebar-collapsed" : ""}${mobileMenuOpen ? " mobile-menu-open" : ""}`} data-theme={theme}>
       <aside className="sidebar">
         <button
           className="sidebar-collapse"
@@ -616,6 +619,7 @@ export default function Dashboard() {
                 key={item.id}
                 onClick={() => {
                   setActiveSection(item.id);
+                  setMobileMenuOpen(false);
                   window.history.replaceState({}, "", `?section=${item.id}`);
                 }}
               >
@@ -640,10 +644,14 @@ export default function Dashboard() {
           <div className="sidebar-status"><span>Snapshot data</span><strong>{formatNumber(readyEntities)}/{formatNumber(readinessTotal)} entitas siap</strong></div>
         </div>
       </aside>
+      {mobileMenuOpen ? <button className="mobile-menu-backdrop" type="button" aria-label="Tutup menu" onClick={() => setMobileMenuOpen(false)} /> : null}
 
       <section className="content-shell">
         <header className="topbar">
           <div>
+            <button className="mobile-menu-toggle" type="button" aria-label={mobileMenuOpen ? "Tutup menu" : "Buka menu"} onClick={() => setMobileMenuOpen((current) => !current)}>
+              {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
             <p>ERP Project BI</p>
             <h1>ERP Project BI Dashboard</h1>
             <span>{activeLabel}</span>
