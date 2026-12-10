@@ -88,6 +88,28 @@ input {
   top: 0;
 }
 
+.sidebar-collapse {
+  align-items: center;
+  background: var(--button);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  cursor: pointer;
+  display: flex;
+  height: 28px;
+  justify-content: center;
+  position: absolute;
+  right: -14px;
+  top: 24px;
+  width: 28px;
+  z-index: 2;
+}
+
+.sidebar-collapse:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
 .brand-block {
   align-items: center;
   display: flex;
@@ -660,16 +682,6 @@ input {
   font-size: 12px;
 }
 
-.chart-demo-note {
-  color: var(--amber);
-  display: block;
-  font-size: 11px;
-  font-style: normal;
-  line-height: 1.4;
-  margin-top: 10px;
-  max-width: 220px;
-}
-
 .chart-area.status-bars {
   height: 300px;
 }
@@ -1123,6 +1135,47 @@ td {
 
 .spin {
   animation: spin 0.9s linear infinite;
+}
+
+@media (min-width: 1181px) {
+  .dashboard-shell.sidebar-collapsed {
+    grid-template-columns: 76px minmax(0, 1fr);
+  }
+
+  .sidebar-collapsed .sidebar {
+    padding: 22px 14px;
+  }
+
+  .sidebar-collapsed .sidebar-collapse svg {
+    transform: rotate(180deg);
+  }
+
+  .sidebar-collapsed .brand-block {
+    justify-content: center;
+  }
+
+  .sidebar-collapsed .brand-block > div:last-child,
+  .sidebar-collapsed .sidebar-footer > p,
+  .sidebar-collapsed .sidebar-footer > strong,
+  .sidebar-collapsed .sidebar-status {
+    display: none;
+  }
+
+  .sidebar-collapsed .side-nav button {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    padding: 0;
+  }
+
+  .sidebar-collapsed .side-nav button span,
+  .sidebar-collapsed .side-nav button svg:last-child {
+    display: none;
+  }
+
+  .sidebar-collapsed .mode-toggle {
+    font-size: 0;
+    padding: 0;
+  }
 }
 
 @keyframes spin {

@@ -1,23 +1,23 @@
 {
   "kpi": {
-    "total_proyek": "55",
+    "total_proyek": "58",
     "total_karyawan_aktif": "149",
-    "total_tugas": "274",
-    "total_timesheet": "5000",
-    "total_jam_kerja": "37441.43",
-    "total_biaya_aktual": "9329581430.00",
-    "total_budget_proyek": "85750000000.00",
-    "pct_budget_terpakai": "10.88"
+    "total_tugas": "277",
+    "total_timesheet": "5008",
+    "total_jam_kerja": "37622.43",
+    "total_biaya_aktual": "9420081430.00",
+    "total_budget_proyek": "85920000000.00",
+    "pct_budget_terpakai": "10.96"
   },
   "monthly": [
     {
       "tahun": 2023,
       "bulan": 1,
       "periode_bulan": "2022-12-31T17:00:00.000Z",
-      "jumlah_log": 431,
-      "jumlah_proyek_aktif": "55",
-      "total_jam": 3242.03,
-      "total_biaya": 807518990,
+      "jumlah_log": 434,
+      "jumlah_proyek_aktif": "56",
+      "total_jam": 3314.03,
+      "total_biaya": 843518990,
       "monthLabel": "Jan 23",
       "x": 1,
       "forecast_ma": null,
@@ -34,9 +34,9 @@
       "total_biaya": 754056540,
       "monthLabel": "Feb 23",
       "x": 2,
-      "forecast_ma": 807518990,
-      "forecast_es": 807518990,
-      "best_forecast": 807518990
+      "forecast_ma": 843518990,
+      "forecast_es": 843518990,
+      "best_forecast": 843518990
     },
     {
       "tahun": 2023,
@@ -48,23 +48,23 @@
       "total_biaya": 790178540,
       "monthLabel": "Mar 23",
       "x": 3,
-      "forecast_ma": 780787765,
-      "forecast_es": 791480255,
-      "best_forecast": 791480255
+      "forecast_ma": 798787765,
+      "forecast_es": 816680255,
+      "best_forecast": 816680255
     },
     {
       "tahun": 2023,
       "bulan": 4,
       "periode_bulan": "2023-03-31T17:00:00.000Z",
-      "jumlah_log": 381,
-      "jumlah_proyek_aktif": "55",
-      "total_jam": 2851.89,
-      "total_biaya": 712052160,
+      "jumlah_log": 384,
+      "jumlah_proyek_aktif": "56",
+      "total_jam": 2920.89,
+      "total_biaya": 746552160,
       "monthLabel": "Apr 23",
       "x": 4,
-      "forecast_ma": 783918023,
-      "forecast_es": 791089741,
-      "best_forecast": 791089741
+      "forecast_ma": 795918023,
+      "forecast_es": 808729741,
+      "best_forecast": 808729741
     },
     {
       "tahun": 2023,
@@ -76,9 +76,9 @@
       "total_biaya": 770857370,
       "monthLabel": "Mei 23",
       "x": 5,
-      "forecast_ma": 752095747,
-      "forecast_es": 767378466,
-      "best_forecast": 767378466
+      "forecast_ma": 763595747,
+      "forecast_es": 790076466,
+      "best_forecast": 790076466
     },
     {
       "tahun": 2023,
@@ -90,23 +90,23 @@
       "total_biaya": 786475700,
       "monthLabel": "Jun 23",
       "x": 6,
-      "forecast_ma": 757696023,
-      "forecast_es": 768422137,
-      "best_forecast": 768422137
+      "forecast_ma": 769196023,
+      "forecast_es": 784310737,
+      "best_forecast": 784310737
     },
     {
       "tahun": 2023,
       "bulan": 7,
       "periode_bulan": "2023-06-30T17:00:00.000Z",
-      "jumlah_log": 440,
-      "jumlah_proyek_aktif": "55",
-      "total_jam": 3328.84,
-      "total_biaya": 820608020,
+      "jumlah_log": 442,
+      "jumlah_proyek_aktif": "56",
+      "total_jam": 3368.84,
+      "total_biaya": 840608020,
       "monthLabel": "Jul 23",
       "x": 7,
-      "forecast_ma": 756461743,
-      "forecast_es": 773838206,
-      "best_forecast": 773838206
+      "forecast_ma": 767961743,
+      "forecast_es": 784960226,
+      "best_forecast": 784960226
     },
     {
       "tahun": 2023,
@@ -118,9 +118,9 @@
       "total_biaya": 824640430,
       "monthLabel": "Agu 23",
       "x": 8,
-      "forecast_ma": 792647030,
-      "forecast_es": 787869150,
-      "best_forecast": 787869150
+      "forecast_ma": 799313697,
+      "forecast_es": 801654564,
+      "best_forecast": 801654564
     },
     {
       "tahun": 2023,
@@ -132,9 +132,9 @@
       "total_biaya": 778267050,
       "monthLabel": "Sep 23",
       "x": 9,
-      "forecast_ma": 810574717,
-      "forecast_es": 798900534,
-      "best_forecast": 798900534
+      "forecast_ma": 817241383,
+      "forecast_es": 808550324,
+      "best_forecast": 808550324
     },
     {
       "tahun": 2023,
@@ -146,9 +146,9 @@
       "total_biaya": 750544740,
       "monthLabel": "Okt 23",
       "x": 10,
-      "forecast_ma": 807838500,
-      "forecast_es": 792710489,
-      "best_forecast": 792710489
+      "forecast_ma": 814505167,
+      "forecast_es": 799465342,
+      "best_forecast": 799465342
     },
     {
       "tahun": 2023,
@@ -161,8 +161,8 @@
       "monthLabel": "Nov 23",
       "x": 11,
       "forecast_ma": 784484073,
-      "forecast_es": 780060764,
-      "best_forecast": 780060764
+      "forecast_es": 784789161,
+      "best_forecast": 784789161
     },
     {
       "tahun": 2023,
@@ -175,8 +175,8 @@
       "monthLabel": "Des 23",
       "x": 12,
       "forecast_ma": 755683627,
-      "forecast_es": 767514262,
-      "best_forecast": 767514262
+      "forecast_es": 770824140,
+      "best_forecast": 770824140
     }
   ],
   "forecasting": {
@@ -185,61 +185,100 @@
     "comparison": [
       {
         "model": "Exponential Smoothing",
-        "mae": 33829522.78576763,
-        "mape": 4.435469136392141
+        "mae": 39021097.37309489,
+        "mape": 5.05612161865991
       },
       {
         "model": "Moving Average",
-        "mae": 41336877.121212125,
-        "mape": 5.3901786267433955
+        "mae": 41780978.63636365,
+        "mape": 5.3904097913232025
       }
     ],
     "bestModel": "Exponential Smoothing",
-    "nextForecast": 776102823,
+    "nextForecast": 778419738,
     "forecastMa": [
       null,
-      807518990,
-      780787765,
-      783918023,
-      752095747,
-      757696023,
-      756461743,
-      792647030,
-      810574717,
-      807838500,
+      843518990,
+      798787765,
+      795918023,
+      763595747,
+      769196023,
+      767961743,
+      799313697,
+      817241383,
+      814505167,
       784484073,
       755683627
     ],
     "forecastEs": [
       null,
-      807518990,
-      791480255,
-      791089741,
-      767378466,
-      768422137,
-      773838206,
-      787869150,
-      798900534,
-      792710489,
-      780060764,
-      767514262
+      843518990,
+      816680255,
+      808729741,
+      790076466,
+      784310737,
+      784960226,
+      801654564,
+      808550324,
+      799465342,
+      784789161,
+      770824140
     ],
     "bestForecast": [
       null,
-      807518990,
-      791480255,
-      791089741,
-      767378466,
-      768422137,
-      773838206,
-      787869150,
-      798900534,
-      792710489,
-      780060764,
-      767514262
+      843518990,
+      816680255,
+      808729741,
+      790076466,
+      784310737,
+      784960226,
+      801654564,
+      808550324,
+      799465342,
+      784789161,
+      770824140
     ]
   },
   "projects": [
+    {
+      "project_id": 56,
+      "nama_proyek": "Demo Over Budget Control",
+      "client_nama": "Demo Analytics Client",
+      "status_proyek": "Active",
+      "budget": "30000000.00",
+      "jumlah_tugas": "1",
+      "jumlah_karyawan": "1",
+      "total_jam": "72.00",
+      "total_biaya": "36000000.00",
+      "pct_budget_terpakai": "120.00",
+      "status_budget": "Waspada"
+    },
+    {
+      "project_id": 57,
+      "nama_proyek": "Demo Near Budget Review",
+      "client_nama": "Demo Analytics Client",
+      "status_proyek": "On Hold",
+      "budget": "40000000.00",
+      "jumlah_tugas": "1",
+      "jumlah_karyawan": "1",
+      "total_jam": "69.00",
+      "total_biaya": "34500000.00",
+      "pct_budget_terpakai": "86.25",
+      "status_budget": "Terkendali"
+    },
+    {
+      "project_id": 58,
+      "nama_proyek": "Demo Healthy Launch",
+      "client_nama": "Demo Analytics Client",
+      "status_proyek": "Completed",
+      "budget": "100000000.00",
+      "jumlah_tugas": "1",
+      "jumlah_karyawan": "1",
+      "total_jam": "40.00",
+      "total_biaya": "20000000.00",
+      "pct_budget_terpakai": "20.00",
+      "status_budget": "Efisien"
+    },
     {
       "project_id": 6,
       "nama_proyek": "Project 6",
@@ -356,61 +395,29 @@
       "total_biaya": "167932330.00",
       "pct_budget_terpakai": "14.86",
       "status_budget": "Efisien"
-    },
-    {
-      "project_id": 16,
-      "nama_proyek": "Project 16",
-      "client_nama": "Client Corp 16",
-      "status_proyek": "Completed",
-      "budget": "1160000000.00",
-      "jumlah_tugas": "5",
-      "jumlah_karyawan": "70",
-      "total_jam": "709.35",
-      "total_biaya": "175582610.00",
-      "pct_budget_terpakai": "15.14",
-      "status_budget": "Efisien"
-    },
-    {
-      "project_id": 17,
-      "nama_proyek": "Project 17",
-      "client_nama": "Client Corp 17",
-      "status_proyek": "Active",
-      "budget": "1170000000.00",
-      "jumlah_tugas": "5",
-      "jumlah_karyawan": "67",
-      "total_jam": "728.31",
-      "total_biaya": "180509980.00",
-      "pct_budget_terpakai": "15.43",
-      "status_budget": "Efisien"
-    },
-    {
-      "project_id": 15,
-      "nama_proyek": "Project 15",
-      "client_nama": "Client Corp 15",
-      "status_proyek": "On Hold",
-      "budget": "1150000000.00",
-      "jumlah_tugas": "5",
-      "jumlah_karyawan": "62",
-      "total_jam": "591.27",
-      "total_biaya": "152019590.00",
-      "pct_budget_terpakai": "13.22",
-      "status_budget": "Efisien"
     }
   ],
   "statuses": [
     {
       "status_tugas": "Blocked",
       "kategori_status": "Risk",
-      "jumlah_tugas": "81",
-      "total_jam": "10784.11",
-      "total_biaya": "2681866390.00"
+      "jumlah_tugas": "82",
+      "total_jam": "10853.11",
+      "total_biaya": "2716366390.00"
     },
     {
       "status_tugas": "Done",
       "kategori_status": "Closed",
-      "jumlah_tugas": "71",
-      "total_jam": "9576.71",
-      "total_biaya": "2383475300.00"
+      "jumlah_tugas": "72",
+      "total_jam": "9616.71",
+      "total_biaya": "2403475300.00"
+    },
+    {
+      "status_tugas": "In Progress",
+      "kategori_status": "Open",
+      "jumlah_tugas": "62",
+      "total_jam": "8856.76",
+      "total_biaya": "2231045860.00"
     },
     {
       "status_tugas": "To Do",
@@ -418,16 +425,21 @@
       "jumlah_tugas": "61",
       "total_jam": "8295.85",
       "total_biaya": "2069193880.00"
-    },
-    {
-      "status_tugas": "In Progress",
-      "kategori_status": "Open",
-      "jumlah_tugas": "61",
-      "total_jam": "8784.76",
-      "total_biaya": "2195045860.00"
     }
   ],
   "employees": [
+    {
+      "employee_id": 1,
+      "nama_lengkap": "Andi Pratama",
+      "department": "Technology",
+      "job_title": "CTO",
+      "jumlah_proyek": "26",
+      "jumlah_tugas": "30",
+      "total_jam": "398.37",
+      "total_biaya": "199185000.00",
+      "avg_jam_per_log": "10.48",
+      "kategori_utilisasi": "Sangat Tinggi"
+    },
     {
       "employee_id": 61,
       "nama_lengkap": "Emp61 Last61",
@@ -559,24 +571,12 @@
       "total_biaya": "71073000.00",
       "avg_jam_per_log": "7.52",
       "kategori_utilisasi": "Tinggi"
-    },
-    {
-      "employee_id": 134,
-      "nama_lengkap": "Emp134 Last134",
-      "department": "Quality Assurance",
-      "job_title": "Project Coordinator",
-      "jumlah_proyek": "30",
-      "jumlah_tugas": "38",
-      "total_jam": "313.34",
-      "total_biaya": "73321560.00",
-      "avg_jam_per_log": "7.64",
-      "kategori_utilisasi": "Tinggi"
     }
   ],
   "readiness": [
     {
       "entity_name": "client",
-      "row_count": "60",
+      "row_count": "61",
       "note": "contact_email and address added/populated"
     },
     {
@@ -591,26 +591,59 @@
     },
     {
       "entity_name": "project",
-      "row_count": "55",
+      "row_count": "58",
       "note": "project_manager_id FK added/populated"
     },
     {
       "entity_name": "project_assignment",
-      "row_count": "3734",
+      "row_count": "3737",
       "note": "derived from unique project-employee pairs in timesheet"
     },
     {
       "entity_name": "task",
-      "row_count": "275",
+      "row_count": "278",
       "note": "description added/populated"
     },
     {
       "entity_name": "timesheet",
-      "row_count": "5000",
+      "row_count": "5008",
       "note": "description added from notes; hours check retained"
     }
   ],
   "blockedTasks": [
+    {
+      "nama_proyek": "Demo Near Budget Review",
+      "client_nama": "Demo Analytics Client",
+      "nama_tugas": "Demo budget review",
+      "assigned_to": "Andi Pratama",
+      "job_title": "CTO",
+      "priority": 1,
+      "tanggal": "2023-04-09T17:00:00.000Z",
+      "jam_terhambat": "23.00",
+      "risk_priority": "1"
+    },
+    {
+      "nama_proyek": "Demo Near Budget Review",
+      "client_nama": "Demo Analytics Client",
+      "nama_tugas": "Demo budget review",
+      "assigned_to": "Andi Pratama",
+      "job_title": "CTO",
+      "priority": 1,
+      "tanggal": "2023-04-11T17:00:00.000Z",
+      "jam_terhambat": "23.00",
+      "risk_priority": "1"
+    },
+    {
+      "nama_proyek": "Demo Near Budget Review",
+      "client_nama": "Demo Analytics Client",
+      "nama_tugas": "Demo budget review",
+      "assigned_to": "Andi Pratama",
+      "job_title": "CTO",
+      "priority": 1,
+      "tanggal": "2023-04-10T17:00:00.000Z",
+      "jam_terhambat": "23.00",
+      "risk_priority": "1"
+    },
     {
       "nama_proyek": "Project 52",
       "client_nama": "Client Corp 52",
@@ -620,7 +653,7 @@
       "priority": 1,
       "tanggal": "2023-01-15T17:00:00.000Z",
       "jam_terhambat": "9.00",
-      "risk_priority": "1"
+      "risk_priority": "4"
     },
     {
       "nama_proyek": "Project 25",
@@ -631,7 +664,7 @@
       "priority": 1,
       "tanggal": "2023-09-28T17:00:00.000Z",
       "jam_terhambat": "8.98",
-      "risk_priority": "2"
+      "risk_priority": "5"
     },
     {
       "nama_proyek": "Project 49",
@@ -642,7 +675,7 @@
       "priority": 1,
       "tanggal": "2023-03-21T17:00:00.000Z",
       "jam_terhambat": "8.98",
-      "risk_priority": "2"
+      "risk_priority": "5"
     },
     {
       "nama_proyek": "Project 15",
@@ -653,7 +686,7 @@
       "priority": 1,
       "tanggal": "2023-07-07T17:00:00.000Z",
       "jam_terhambat": "8.97",
-      "risk_priority": "4"
+      "risk_priority": "7"
     },
     {
       "nama_proyek": "Project 28",
@@ -664,39 +697,6 @@
       "priority": 1,
       "tanggal": "2023-12-11T17:00:00.000Z",
       "jam_terhambat": "8.96",
-      "risk_priority": "5"
-    },
-    {
-      "nama_proyek": "Project 50",
-      "client_nama": "Client Corp 50",
-      "nama_tugas": "Task 4 Project 50",
-      "assigned_to": "Emp133 Last133",
-      "job_title": "UI/UX Designer",
-      "priority": 1,
-      "tanggal": "2023-08-21T17:00:00.000Z",
-      "jam_terhambat": "8.95",
-      "risk_priority": "6"
-    },
-    {
-      "nama_proyek": "Project 51",
-      "client_nama": "Client Corp 51",
-      "nama_tugas": "Task 2 Project 51",
-      "assigned_to": "Emp52 Last52",
-      "job_title": "QA Engineer",
-      "priority": 1,
-      "tanggal": "2023-03-05T17:00:00.000Z",
-      "jam_terhambat": "8.95",
-      "risk_priority": "6"
-    },
-    {
-      "nama_proyek": "Project 37",
-      "client_nama": "Client Corp 37",
-      "nama_tugas": "Task 3 Project 37",
-      "assigned_to": "Emp139 Last139",
-      "job_title": "Project Coordinator",
-      "priority": 1,
-      "tanggal": "2023-05-07T17:00:00.000Z",
-      "jam_terhambat": "8.94",
       "risk_priority": "8"
     }
   ]

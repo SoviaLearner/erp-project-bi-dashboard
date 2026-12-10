@@ -7,6 +7,7 @@ import {
   ChevronRight,
   CheckCircle2,
   Clock3,
+  ChevronLeft,
   Database,
   Filter,
   Gauge,
@@ -279,6 +280,7 @@ export default function Dashboard() {
   const [error, setError] = useState("");
   const [activeSection, setActiveSection] = useState("overview");
   const [theme, setTheme] = useState("dark");
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [filters, setFilters] = useState({ period: "all", project: "all", status: "all", pic: "all" });
 
   async function loadDashboard() {
@@ -547,22 +549,16 @@ export default function Dashboard() {
       hoverOffset: 4
     }]
   };
+  const actualSafeProjects = Math.max(rankedProjects.length - overBudgetProjects.length - nearBudgetProjects.length, 0);
   const budgetStatusChart = {
     labels: ["Over budget", "Mendekati batas", "Aman"],
     datasets: [{
-      data: (() => {
-        const actualSafe = Math.max(rankedProjects.length - overBudgetProjects.length - nearBudgetProjects.length, 0);
-        const hasBudgetVariation = overBudgetProjects.length > 0 || nearBudgetProjects.length > 0;
-        return hasBudgetVariation
-          ? [overBudgetProjects.length, nearBudgetProjects.length, actualSafe]
-          : [3, 5, Math.max(actualSafe, 1)];
-      })(),
+      data: [overBudgetProjects.length, nearBudgetProjects.length, actualSafeProjects],
       backgroundColor: ["#ef4444", "#f59e0b", "#14b8a6"],
       borderWidth: 0,
       hoverOffset: 4
     }]
   };
-  const budgetDemoMode = overBudgetProjects.length === 0 && nearBudgetProjects.length === 0;
   const blockedByPic = [...new Map(filteredBlockedTasks.reduce((entries, row) => {
     const pic = row.assigned_to || "Tanpa PIC";
     entries.set(pic, (entries.get(pic) || 0) + 1);
@@ -592,8 +588,17 @@ export default function Dashboard() {
   const handleFilterChange = (key, value) => setFilters((current) => ({ ...current, [key]: value }));
 
   return (
-    <main className="app-shell dashboard-shell" data-theme={theme}>
+    <main className={`app-shell dashboard-shell${sidebarCollapsed ? " sidebar-collapsed" : ""}`} data-theme={theme}>
       <aside className="sidebar">
+        <button
+          className="sidebar-collapse"
+          type="button"
+          aria-label={sidebarCollapsed ? "Buka sidebar" : "Tutup sidebar"}
+          title={sidebarCollapsed ? "Buka sidebar" : "Tutup sidebar"}
+          onClick={() => setSidebarCollapsed((current) => !current)}
+        >
+          <ChevronLeft size={15} />
+        </button>
         <div className="brand-block">
           <div className="brand-mark">SW</div>
           <div>
@@ -720,10 +725,10 @@ export default function Dashboard() {
             <Panel title="10 project dengan risiko pembengkakan biaya tertinggi" eyebrow="Financial control" description="Project diurutkan berdasarkan selisih biaya aktual terhadap budget. Merah = over budget, oranye = mendekati batas, teal = masih aman.">
               <div className="chart-area xl">{projectChart ? <Bar data={projectChart} options={buildChartOptions(theme, { indexAxis: "y" })} /> : null}</div>
             </Panel>
-            <Panel title="Kondisi budget project" eyebrow={budgetDemoMode ? "Portfolio health · demo" : "Portfolio health"} description="Komposisi project berdasarkan realisasi terhadap budget.">
+            <Panel title="Kondisi budget project" eyebrow="Portfolio health" description="Komposisi project berdasarkan realisasi terhadap budget.">
               <div className="budget-health">
                 <div className="chart-area donut"><Doughnut data={budgetStatusChart} options={{ cutout: "68%", plugins: { legend: { position: "bottom" } } }} /></div>
-                <div className="budget-health-copy"><strong>{formatNumber(overBudgetProjects.length)}</strong><span>project perlu perhatian segera</span><small>{formatNumber(rankedProjects.length)} project dalam filter</small>{budgetDemoMode ? <em className="chart-demo-note">Kategori risiko memakai data contoh agar visual lengkap.</em> : null}</div>
+                <div className="budget-health-copy"><strong>{formatNumber(overBudgetProjects.length)}</strong><span>project over budget</span><small>{formatNumber(rankedProjects.length)} project dalam filter</small></div>
               </div>
             </Panel>
             <Panel title="Detail project prioritas" eyebrow="Prioritas finansial">
